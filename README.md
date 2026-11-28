@@ -93,7 +93,7 @@ All modules are compiled into a single `Networking` library. There are no separa
 
 ## Installation
 
-Networking is distributed as a Swift package. Add it to your project using [Swift Package Manager](https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/).
+Networking is distributed as a Swift package. Add it to your project using [Swift Package Manager](https://docs.swift.org/latest/documentation/packagemanagerdocs/).
 
 > **Note:** Because Networking depends on AppSubsystem, adding Networking to your package manifest automatically resolves AppSubsystem as a transitive dependency. However, your app target must still import and initialize AppSubsystem directly – Networking does not perform this step on your behalf.
 
