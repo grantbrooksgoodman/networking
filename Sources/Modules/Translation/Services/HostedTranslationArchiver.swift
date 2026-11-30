@@ -56,7 +56,10 @@ final class HostedTranslationArchiver: @unchecked Sendable {
     init() {
         registerForegroundRefreshObserver()
 
-        Task.background(delayedBy: .seconds(10)) { [weak self] in
+        Task.delayed(
+            by: .seconds(10),
+            priority: .background
+        ) { [weak self] in
             while true {
                 await self?.refreshTranslationDataSnapshot()
                 guard let delay = self?.nextRefreshDelay() else { return }
@@ -428,7 +431,7 @@ final class HostedTranslationArchiver: @unchecked Sendable {
             // background-to-foreground returns and leave initial
             // population to the delayed refresh loop.
             guard $state.hasEnteredBackground else { return }
-            Task.background {
+            Task(priority: .background) {
                 await self.refreshTranslationDataSnapshot()
             }
         }
