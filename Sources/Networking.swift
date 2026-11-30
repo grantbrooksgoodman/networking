@@ -124,11 +124,11 @@ public enum Networking {
             at: 0
         )
 
-        Task.background {
+        Task(priority: .background) {
             config.healthDelegate.startMonitoring()
         }
 
-        Task.background { @MainActor in
+        Task(priority: .background) { @MainActor in
             await ReadWriteEnablementStatusService
                 .shared
                 .listenForReadWriteEnablementStatusChanges()
