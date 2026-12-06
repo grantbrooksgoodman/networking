@@ -8,7 +8,6 @@
 /* Native */
 import Foundation
 import SwiftUI
-import UIKit
 
 /* Proprietary */
 import AppSubsystem
@@ -53,13 +52,7 @@ struct NetworkActivityIndicator: View {
             viewModel.send(.indicatorTapped)
         } label: {
             Circle()
-                .if(
-                    UIApplication.isFullyV26Compatible
-                ) {
-                    $0.foregroundStyle(.clear)
-                } else: {
-                    $0.foregroundStyle(viewModel.backgroundColor ?? .accent)
-                }
+                .foregroundStyle(.clear)
                 .padding(.all, Floats.padding)
                 .frame(
                     width: Floats.frameWidth,
@@ -70,15 +63,13 @@ struct NetworkActivityIndicator: View {
                         .dynamicTypeSize(.large)
                         .tint(viewModel.progressViewTintColor)
                 }
-                .if(UIApplication.isFullyV26Compatible) {
-                    $0.glassEffect(
-                        isClear: viewModel.backgroundColor == nil,
-                        padding: -1,
-                        shape: Circle(),
-                        tint: (viewModel.backgroundColor ?? Colors.glassEffectTint)
-                            .opacity(Floats.glassEffectTintOpacity)
-                    )
-                }
+                .glassEffect(
+                    isClear: viewModel.backgroundColor == nil,
+                    padding: -1,
+                    shape: Circle(),
+                    tint: (viewModel.backgroundColor ?? Colors.glassEffectTint)
+                        .opacity(Floats.glassEffectTintOpacity)
+                )
         }
         .allowsHitTesting(viewModel.allowsHitTesting)
         .buttonStyle(.plain)

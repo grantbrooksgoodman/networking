@@ -87,7 +87,7 @@ All modules are compiled into a single `Networking` library. There are no separa
 
 | Platform | Minimum Version |
 | --- | --- |
-| iOS | 18.0 |
+| iOS | 26.0 |
 
 ---
 

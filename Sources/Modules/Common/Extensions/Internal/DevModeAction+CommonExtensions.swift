@@ -43,7 +43,7 @@ extension DevModeAction {
                     )]
                 )
 
-                let fontSize: CGFloat = UIApplication.isFullyV26Compatible ? 15 : 13
+                let fontSize: CGFloat = 15
                 let labelFont: UIFont = .systemFont(
                     ofSize: fontSize,
                     weight: .semibold

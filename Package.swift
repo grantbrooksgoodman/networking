@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 
 /* Native */
 import CompilerPluginSupport
@@ -9,7 +9,7 @@ import PackageDescription
 let package = Package(
     name: "Networking",
     platforms: [
-        .iOS(.v18),
+        .iOS(.v26),
         .macOS(.v15),
     ],
     products: [
