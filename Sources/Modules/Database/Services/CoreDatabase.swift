@@ -67,9 +67,7 @@ public enum CoreDatabaseStore {
     ///
     /// - Parameter values: A dictionary of data samples
     ///   keyed by their cache keys.
-    public static func addValues(
-        _ values: [String: DataSample]
-    ) {
+    public static func addValues(_ values: [String: DataSample]) {
         guard !values.isEmpty else { return }
         os_unfair_lock_lock(lock)
         store.merge(values) { _, new in new }
@@ -157,7 +155,11 @@ final class CoreDatabase: @unchecked Sendable {
 
     private var globalCacheStrategy: CacheStrategy? {
         get { _globalCacheStrategy.wrappedValue }
-        set { _globalCacheStrategy.projectedValue.withValue { $0 = newValue } }
+        set {
+            _globalCacheStrategy
+                .projectedValue
+                .withValue { $0 = newValue }
+        }
     }
 
     // MARK: - ID Key Generation
@@ -170,7 +172,9 @@ final class CoreDatabase: @unchecked Sendable {
 
     // MARK: - Global Cache Strategy
 
-    func setGlobalCacheStrategy(_ globalCacheStrategy: CacheStrategy?) {
+    func setGlobalCacheStrategy(
+        _ globalCacheStrategy: CacheStrategy?
+    ) {
         self.globalCacheStrategy = globalCacheStrategy
     }
 
@@ -193,7 +197,10 @@ final class CoreDatabase: @unchecked Sendable {
             @Sendable
             func finish(_ connected: Bool) {
                 let handleToRemove: DatabaseHandle?? = state.projectedValue.withValue { current in
-                    guard !current.didFinish else { return DatabaseHandle??.none }
+                    guard !current.didFinish else {
+                        return DatabaseHandle??.none
+                    }
+
                     current.didFinish = true
                     return .some(current.handle)
                 }
@@ -201,13 +208,17 @@ final class CoreDatabase: @unchecked Sendable {
                 // .none => already finished; do nothing.
                 guard case let .some(handle) = handleToRemove else { return }
                 if let handle {
-                    connectedReference.wrappedValue.removeObserver(withHandle: handle)
+                    connectedReference
+                        .wrappedValue
+                        .removeObserver(withHandle: handle)
                 }
 
                 continuation.resume(returning: connected)
             }
 
-            let handle = connectedReference.wrappedValue.observe(.value) { snapshot in
+            let handle = connectedReference.wrappedValue.observe(
+                .value
+            ) { snapshot in
                 guard (snapshot.value as? Bool) == true else { return }
                 finish(true)
             }
@@ -221,7 +232,9 @@ final class CoreDatabase: @unchecked Sendable {
             }
 
             if didFinishBeforeStore {
-                connectedReference.wrappedValue.removeObserver(withHandle: handle)
+                connectedReference
+                    .wrappedValue
+                    .removeObserver(withHandle: handle)
             }
 
             Task {
@@ -360,7 +373,10 @@ final class CoreDatabase: @unchecked Sendable {
                         token: healthToken
                     )
 
-                    guard let exception else { return settle(.success(nil)) }
+                    guard let exception else {
+                        return settle(.success(nil))
+                    }
+
                     settle(.failure(exception))
                 }
             )
@@ -389,6 +405,7 @@ final class CoreDatabase: @unchecked Sendable {
                     .init(sender: self)
                 )
             )
+
             return stream
         }
 
@@ -403,7 +420,8 @@ final class CoreDatabase: @unchecked Sendable {
         // observation terminates, whichever comes first.
         Networking.config.activityIndicatorDelegate.show()
 
-        @LockIsolated var didHideActivity = false
+        @LockIsolated
+        var didHideActivity = false
         @Sendable
         func hideActivityIfNeeded() {
             let shouldHide = $didHideActivity.withValue { hidden -> Bool in
@@ -465,9 +483,7 @@ final class CoreDatabase: @unchecked Sendable {
 
             _databaseReference
                 .wrappedValue
-                .removeObserver(
-                    withHandle: observerHandle
-                )
+                .removeObserver(withHandle: observerHandle)
         }
 
         return stream
@@ -508,9 +524,7 @@ final class CoreDatabase: @unchecked Sendable {
         }
 
         guard let result else {
-            throw .cancelled(
-                metadata: .init(sender: self)
-            )
+            throw .cancelled(metadata: .init(sender: self))
         }
 
         return result.wrappedValue
@@ -708,7 +722,8 @@ final class CoreDatabase: @unchecked Sendable {
         ) { () async throws(Exception) -> Any in
             do {
                 return try await withCheckedThrowingContinuation { continuation in
-                    @LockIsolated var didResume = false
+                    @LockIsolated
+                    var didResume = false
                     var canResume: Bool {
                         $didResume.withValue {
                             guard !$0 else { return false }
@@ -717,7 +732,9 @@ final class CoreDatabase: @unchecked Sendable {
                         }
                     }
 
-                    firebaseDatabase.child(path).observeSingleEvent(of: .value) { snapshot in
+                    firebaseDatabase.child(path).observeSingleEvent(
+                        of: .value
+                    ) { snapshot in
                         guard !self.isEmpty(snapshot.value),
                               let value = snapshot.value else {
                             guard canResume else { return }
@@ -813,7 +830,11 @@ final class CoreDatabase: @unchecked Sendable {
             guard cacheStrategy == .returnCacheOnFailure,
                   let cachedValue else { throw error }
 
-            Logger.log(error, domain: .Networking.database)
+            Logger.log(
+                error,
+                domain: .Networking.database
+            )
+
             return cachedValue
         }
     }
@@ -904,8 +925,7 @@ final class CoreDatabase: @unchecked Sendable {
         // Caching the partial dict at the anchor key would poison
         // reads for the entire subtree. Cache each resolved leaf
         // path individually instead.
-        let isMultiPath = data.keys.contains(where: { $0.contains("/") })
-        if isMultiPath {
+        if data.keys.contains(where: { $0.contains("/") }) {
             let expiryMilliseconds = Networking.cacheExpiryMilliseconds(for: .now)
             var resolved = [String: DataSample]()
             for (childKey, value) in data where !(value is NSNull) {

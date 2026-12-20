@@ -60,7 +60,10 @@ final class HealthTaskMetricsDelegate: NSObject, URLSessionTaskDelegate, @unchec
     // MARK: - Auxiliary
 
     private func processCollectedMetrics(taskError: (any Error)?) {
-        guard Networking.config.networkHealthConfiguration.isURLSessionMetricsEnabled else { return }
+        guard Networking
+            .config
+            .networkHealthConfiguration
+            .isURLSessionMetricsEnabled else { return }
 
         let metrics = _collectedMetrics.projectedValue.withValue { metrics -> URLSessionTaskMetrics? in
             let collected = metrics

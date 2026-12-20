@@ -110,7 +110,10 @@ public struct TranslationReference: Codable, Equatable, Sendable {
     ///   - languagePair: The language pair for the
     ///     translation.
     ///   - type: The kind of reference.
-    public init(languagePair: LanguagePair, type: Type) {
+    public init(
+        languagePair: LanguagePair,
+        type: Type
+    ) {
         self.languagePair = languagePair
         self.type = type
     }
@@ -153,7 +156,10 @@ public struct TranslationReference: Codable, Equatable, Sendable {
             let outputValue = "\(input.alphaEncoded)–\(translation.output.alphaEncoded)"
             self.init(
                 languagePair: translation.languagePair,
-                type: .archived(input.encodedHash, value: outputValue)
+                type: .archived(
+                    input.encodedHash,
+                    value: outputValue
+                )
             )
         }
     }

@@ -158,7 +158,7 @@ public enum NilCondition {
 /// serialization key.
 ///
 /// This macro generates no code on its own. It serves as
-/// a marker that ``RemotelyUpdatable()`` reads when
+/// a marker that ``RemotelyUpdatable(keyType:)`` reads when
 /// generating ``RemotelyUpdatable/modifyKey(_:withValue:)``
 /// and ``RemotelyUpdatable/serializableKey(for:)``.
 ///

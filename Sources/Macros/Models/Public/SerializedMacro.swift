@@ -24,6 +24,7 @@ public struct SerializedMacro: PeerMacro {
                     "@Serialized can only be applied to stored properties."
                 )
             ))
+
             return []
         }
 

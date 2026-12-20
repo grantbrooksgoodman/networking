@@ -25,8 +25,6 @@ import AppSubsystem
 /// here; it remains the sole responsibility of each
 /// service's `performOperation` entry point.
 enum GuardedOperation {
-    // MARK: - Methods
-
     /// Validates that network operations are currently
     /// permitted.
     ///
@@ -35,9 +33,7 @@ enum GuardedOperation {
     ///
     /// - Throws: An `Exception` if read-write access is
     ///   disabled or no internet connection is available.
-    static func checkPreconditions(
-        sender: any Sendable
-    ) throws(Exception) {
+    static func checkPreconditions(sender: any Sendable) throws(Exception) {
         @Dependency(\.build.isOnline) var isOnline: Bool
 
         guard Networking.isReadWriteEnabled else {
@@ -123,9 +119,9 @@ enum GuardedOperation {
         // awaiting it.
         let operationTask = Task {
             await withCheckedContinuation { (continuation: CheckedContinuation<UncheckedSendable<Result<Any?, Exception>>, Never>) in
-                @LockIsolated var didSettle = false
+                let didSettle = LockIsolated(false)
                 var canSettle: Bool {
-                    $didSettle.withValue {
+                    didSettle.projectedValue.withValue {
                         guard !$0 else { return false }
                         $0 = true
                         return true

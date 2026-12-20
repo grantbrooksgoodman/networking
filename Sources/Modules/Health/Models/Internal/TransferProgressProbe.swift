@@ -49,7 +49,9 @@ struct TransferProgressProbe {
 
         /* MARK: Init */
 
-        init(startedAt: Date = .now) {
+        init(
+            startedAt: Date = .now
+        ) {
             lastProgressAt = startedAt
             segmentStartedAt = startedAt
             self.startedAt = startedAt
@@ -64,7 +66,9 @@ struct TransferProgressProbe {
 
     init() {
         let watchdogTask = makeWatchdogTask()
-        state.projectedValue.withValue { $0.watchdogTask = watchdogTask }
+        state
+            .projectedValue
+            .withValue { $0.watchdogTask = watchdogTask }
     }
 
     // MARK: - Methods
@@ -84,21 +88,30 @@ struct TransferProgressProbe {
         let now = Date.now
 
         let (watchdogTask, sample) = state.projectedValue.withValue { state -> (Task<Void, Never>?, (bytes: Int, seconds: TimeInterval)?) in
-            guard !state.isFinished else { return (nil, nil) }
+            guard !state.isFinished else {
+                return (nil, nil)
+            }
+
             state.isFinished = true
 
             let watchdogTask = state.watchdogTask
             state.watchdogTask = nil
 
             if state.didEmitSegment {
-                guard state.segmentBytes > 0 else { return (watchdogTask, nil) }
+                guard state.segmentBytes > 0 else {
+                    return (watchdogTask, nil)
+                }
+
                 return (watchdogTask, (
                     state.segmentBytes,
                     now.timeIntervalSince(state.segmentStartedAt)
                 ))
             }
 
-            guard let totalBytes else { return (watchdogTask, nil) }
+            guard let totalBytes else {
+                return (watchdogTask, nil)
+            }
+
             return (watchdogTask, (
                 totalBytes,
                 now.timeIntervalSince(state.startedAt)
@@ -116,7 +129,11 @@ struct TransferProgressProbe {
     /// - Parameter progress: The transfer's latest progress
     ///   snapshot.
     func handleProgress(_ progress: StorageTransferProgress) {
-        let minimumThroughputSampleBytes = Networking.config.networkHealthConfiguration.minimumThroughputSampleBytes
+        let minimumThroughputSampleBytes = Networking
+            .config
+            .networkHealthConfiguration
+            .minimumThroughputSampleBytes
+
         let now = Date.now
 
         let sample: (bytes: Int, seconds: TimeInterval)? = state.projectedValue.withValue { state in
@@ -205,18 +222,24 @@ struct TransferProgressProbe {
     private func makeWatchdogTask() -> Task<Void, Never> {
         Task {
             while !Task.isCancelled {
-                let checkInterval = Networking.config.networkHealthConfiguration.transferStallCheckInterval
+                let checkInterval = Networking
+                    .config
+                    .networkHealthConfiguration
+                    .transferStallCheckInterval
+
                 try? await Task.sleep(for: .seconds(checkInterval))
 
                 guard !Task.isCancelled else { return }
 
-                let transferStallSeconds = Networking.config.networkHealthConfiguration.transferStallSeconds
+                let transferStallSeconds = Networking
+                    .config
+                    .networkHealthConfiguration
+                    .transferStallSeconds
+
                 let shouldReportStall = state.projectedValue.withValue { state in
                     guard !state.isFinished,
                           !state.didReportStall,
-                          Date.now.timeIntervalSince(state.lastProgressAt) >= transferStallSeconds else {
-                        return false
-                    }
+                          Date.now.timeIntervalSince(state.lastProgressAt) >= transferStallSeconds else { return false }
 
                     state.didReportStall = true
                     return true

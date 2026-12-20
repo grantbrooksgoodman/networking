@@ -4,8 +4,6 @@
 import CompilerPluginSupport
 import PackageDescription
 
-// MARK: - Package
-
 let package = Package(
     name: "Networking",
     platforms: [
@@ -36,10 +34,22 @@ let package = Package(
         .target(
             name: "Networking",
             dependencies: [
-                .product(name: "AppSubsystem", package: "app-subsystem"),
-                .product(name: "FirebaseAuth", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseDatabase", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseStorage", package: "firebase-ios-sdk"),
+                .product(
+                    name: "AppSubsystem",
+                    package: "app-subsystem"
+                ),
+                .product(
+                    name: "FirebaseAuth",
+                    package: "firebase-ios-sdk"
+                ),
+                .product(
+                    name: "FirebaseDatabase",
+                    package: "firebase-ios-sdk"
+                ),
+                .product(
+                    name: "FirebaseStorage",
+                    package: "firebase-ios-sdk"
+                ),
                 "NetworkingMacros",
             ],
             path: "Sources",
@@ -49,9 +59,18 @@ let package = Package(
         .macro(
             name: "NetworkingMacros",
             dependencies: [
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(
+                    name: "SwiftCompilerPlugin",
+                    package: "swift-syntax"
+                ),
+                .product(
+                    name: "SwiftSyntax",
+                    package: "swift-syntax"
+                ),
+                .product(
+                    name: "SwiftSyntaxMacros",
+                    package: "swift-syntax"
+                ),
             ],
             path: "Sources/Macros"
         ),

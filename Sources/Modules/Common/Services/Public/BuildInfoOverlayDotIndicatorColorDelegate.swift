@@ -25,8 +25,12 @@ public extension Networking {
     /// - **Production**: red
     // swiftlint:disable:next type_name
     struct BuildInfoOverlayDotIndicatorColorDelegate: AppSubsystem.Delegates.BuildInfoOverlayDotIndicatorColorDelegate, Sendable {
+        // MARK: - Properties
+
         /// The shared delegate instance.
         public static let shared = BuildInfoOverlayDotIndicatorColorDelegate()
+
+        // MARK: - Computed Properties
 
         /// The color of the Developer Mode indicator dot,
         /// based on the active network environment.

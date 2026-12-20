@@ -23,6 +23,7 @@ private struct NetworkActivityViewModifier: ViewModifier {
                         reducer: NetworkActivityIndicatorReducer()
                     )
                 )
+
                 Spacer()
             }
         }

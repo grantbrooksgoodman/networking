@@ -51,6 +51,12 @@ extension SerializableMacro {
         }
     }
 
+    private struct TransformInfo {
+        let decodeExpression: String
+        let encodeExpression: String
+        let encodedTypeName: String
+    }
+
     // MARK: - Methods
 
     static func extractSerializedProperties(
@@ -66,9 +72,7 @@ extension SerializableMacro {
             let hasSerializedAttribute = variableDeclaration
                 .attributes
                 .contains { attribute in
-                    guard case let .attribute(
-                        attributeSyntax
-                    ) = attribute else { return false }
+                    guard case let .attribute(attributeSyntax) = attribute else { return false }
                     return attributeSyntax.attributeName.trimmedDescription == "Serialized"
                 }
 
@@ -122,7 +126,7 @@ extension SerializableMacro {
 
     private static func extractTransformInfo(
         from variableDeclaration: VariableDeclSyntax
-    ) -> (encodedTypeName: String, encodeExpression: String, decodeExpression: String)? {
+    ) -> TransformInfo? {
         for attribute in variableDeclaration.attributes {
             guard case let .attribute(attributeSyntax) = attribute,
                   attributeSyntax.attributeName.trimmedDescription == "Serialized",
@@ -155,10 +159,10 @@ extension SerializableMacro {
             if let decodeExpression,
                let encodeExpression,
                let encodedTypeName {
-                return (
-                    encodedTypeName,
-                    encodeExpression,
-                    decodeExpression
+                return .init(
+                    decodeExpression: decodeExpression,
+                    encodeExpression: encodeExpression,
+                    encodedTypeName: encodedTypeName
                 )
             }
         }

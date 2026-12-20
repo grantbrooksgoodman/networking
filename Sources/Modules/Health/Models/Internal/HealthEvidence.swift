@@ -130,11 +130,9 @@ enum HealthEvidence {
         delegate: any NetworkHealthDelegate = Networking.config.healthDelegate
     ) {
         guard token.claim() else { return }
-        let elapsed = Date.now.timeIntervalSince(startTime)
-
         switch classify(
             error: error,
-            elapsed: elapsed
+            elapsed: Date.now.timeIntervalSince(startTime)
         ) {
         case let .latency(seconds): delegate.recordLatencySample(seconds: seconds)
         case .noEvidence: break

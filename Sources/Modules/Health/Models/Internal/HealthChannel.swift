@@ -41,7 +41,10 @@ struct HealthChannel {
     /// difference slightly negative; the value is clamped to
     /// zero in that case.
     var variance: Double {
-        max(secondMoment - mean * mean, 0)
+        max(
+            secondMoment - mean * mean,
+            0
+        )
     }
 
     // MARK: - Methods
@@ -56,7 +59,11 @@ struct HealthChannel {
               halfLife > 0 else { return 0 }
 
         let elapsed = time.timeIntervalSince(lastUpdate)
-        let decayFactor = pow(2, -elapsed / halfLife)
+        let decayFactor = pow(
+            2,
+            -elapsed / halfLife
+        )
+
         return weight * decayFactor
     }
 
@@ -76,7 +83,11 @@ struct HealthChannel {
         }
 
         let elapsed = time.timeIntervalSince(lastUpdate)
-        let decayFactor = pow(2, -elapsed / halfLife)
+        let decayFactor = pow(
+            2,
+            -elapsed / halfLife
+        )
+
         let decayedWeight = weight * decayFactor
 
         mean = (mean * decayedWeight + sample) / (decayedWeight + 1)

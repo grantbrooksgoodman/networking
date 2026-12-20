@@ -44,7 +44,10 @@ struct TranslationDataSample: Equatable, @unchecked Sendable {
 
     // MARK: - Equatable Conformance
 
-    static func == (left: TranslationDataSample, right: TranslationDataSample) -> Bool {
+    static func == (
+        left: TranslationDataSample,
+        right: TranslationDataSample
+    ) -> Bool {
         let sameDataCount = left.data.count == right.data.count
         let sameDataKeys = left.data.keys == right.data.keys
         let sameDataValueKeys = left.data.values.map(\.keys) == right.data.values.map(\.keys)

@@ -18,7 +18,9 @@ struct Storage: StorageDelegate {
 
     // MARK: - Global Cache Strategy
 
-    func setGlobalCacheStrategy(_ globalCacheStrategy: CacheStrategy?) {
+    func setGlobalCacheStrategy(
+        _ globalCacheStrategy: CacheStrategy?
+    ) {
         coreStorage.setGlobalCacheStrategy(globalCacheStrategy)
     }
 
@@ -100,9 +102,7 @@ struct Storage: StorageDelegate {
         timeout duration: Duration
     ) async throws(Exception) {
         _ = try await coreStorage.performOperation(
-            .deleteItem(
-                atPath: path
-            ),
+            .deleteItem(atPath: path),
             prependingEnvironment: prependingEnvironment,
             timeout: duration
         )
@@ -173,15 +173,11 @@ struct Storage: StorageDelegate {
         timeout duration: Duration
     ) async throws(Exception) -> Set<String> {
         guard let emptyDirectories = try await coreStorage.performOperation(
-            .enumerateEmptyDirectories(
-                startingAt: path
-            ),
+            .enumerateEmptyDirectories(startingAt: path),
             prependingEnvironment: prependingEnvironment,
             timeout: duration
         ) as? Set<String> else {
-            throw Exception(
-                metadata: .init(sender: self)
-            )
+            throw Exception(metadata: .init(sender: self))
         }
 
         return emptyDirectories
@@ -201,9 +197,7 @@ struct Storage: StorageDelegate {
             prependingEnvironment: prependingEnvironment,
             timeout: duration
         ) as? DirectoryListing else {
-            throw Exception(
-                metadata: .init(sender: self)
-            )
+            throw Exception(metadata: .init(sender: self))
         }
 
         return directoryListing
@@ -225,9 +219,7 @@ struct Storage: StorageDelegate {
             prependingEnvironment: prependingEnvironment,
             timeout: duration
         ) as? Bool else {
-            throw Exception(
-                metadata: .init(sender: self)
-            )
+            throw Exception(metadata: .init(sender: self))
         }
 
         return itemExists
@@ -243,9 +235,7 @@ struct Storage: StorageDelegate {
             prependingEnvironment: prependingEnvironment,
             timeout: duration
         ) as? Int else {
-            throw Exception(
-                metadata: .init(sender: self)
-            )
+            throw Exception(metadata: .init(sender: self))
         }
 
         return sizeInKilobytes
@@ -257,8 +247,6 @@ struct Storage: StorageDelegate {
         coreStorage.clearStore()
     }
 }
-
-/* MARK: CoreStorage Dependency */
 
 private enum CoreStorageDependency: DependencyKey {
     static func resolve(_: DependencyValues) -> CoreStorage {

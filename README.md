@@ -115,7 +115,7 @@ Networking relies on AppSubsystem for its core infrastructure. The table below s
 | Developer tools (`DevModeService`) | Registers Developer Mode actions for switching environments and toggling the network activity indicator in pre-release builds. |
 | Build information (`Build`) | Reads the current build milestone to determine whether developer-only UI and actions are available. |
 | State management (`Reducer`) | Implements the network activity indicator using AppSubsystem's unidirectional data flow. |
-| Forced update monitoring | Observes AppSubsystem's forced-update publisher to disable network operations when an update is required. |
+| Forced update monitoring | Observes AppSubsystem's forced-update state to disable network operations when an update is required. |
 
 Because of this deep integration, Networking **cannot** be used independently. Attempting to call `Networking.initialize()` without a prior call to `AppSubsystem.initialize(...)` results in undefined behavior. Attempting to access `Networking.config` before initialization results in a fatal error.
 
@@ -784,7 +784,7 @@ Health estimation is built into the default Firebase-backed database and storage
 
 **Measurements** – direct observations that feed the latency and throughput channels:
 
-- *Latency* – round-trip times of database operations. Timeouts contribute censored samples bounded by the timeout duration – the strongest single piece of negative evidence.
+- *Latency* – round-trip times for database operations, storage directory listings, file deletions, and file metadata requests. Database timeouts contribute censored samples bounded by the timeout duration.
 - *Throughput* – storage transfer speeds. Large transfers are sampled continuously while in flight: each segment of transferred bytes that reaches the minimum sample size contributes its own sample, so the estimate learns about a long transfer as it happens rather than only at completion.
 - *Handshake* – DNS-plus-connect timing of fresh connections from the framework's own HTTPS requests (Gemini enhancement). Total request duration is never recorded – inference time would poison the estimate. Traffic from the external Translator package is out of scope.
 - *Probe round-trips* – when active probing is enabled (see below).
@@ -803,9 +803,9 @@ Health estimation is built into the default Firebase-backed database and storage
 
 Cache hits, coalesced operations, and offline failures are automatically excluded from all channels.
 
-Because an attached connection-state observer keeps the realtime connection alive, stability monitoring attaches lazily – only after the first database operation produces a latency sample – so apps that use only storage or authentication never open a realtime connection.
+The default health service observes the realtime client’s connection state. When monitoring is enabled, the first call to `recordLatencySample(seconds:)` or `recordCensoredLatencySample(seconds:)` attaches the observer. Listing directories, deleting files, or fetching file metadata can trigger monitoring even if your app uses only Cloud Storage. An attached observer keeps the realtime connection alive.
 
-Two passive signals can be disabled independently: set `isConnectionStabilityMonitoringEnabled` to `false` to stop observing the realtime client's connection state, or `isURLSessionMetricsEnabled` to `false` to feed the estimator exclusively from Firebase traffic.
+Set `isConnectionStabilityMonitoringEnabled` to `false` before the first sample to prevent the observer from attaching. Disabling monitoring leaves an existing observer attached. Set `isURLSessionMetricsEnabled` to `false` to exclude URL session metrics.
 
 Beyond continuous samples, the delegate accepts discrete [`NetworkHealthEvent`](Sources/Modules/Health/Models/Public/NetworkHealthEvent.swift) values – one-shot signals such as connection flaps, handshake timings, transfer stalls, and probe failures – through its `record(_:)` method. The built-in delegate folds events into the health estimate. Custom conformances receive a do-nothing default implementation, and only implement `record(_:)` to incorporate event evidence. The event type may gain new cases in future versions, so switch statements over it should include a `default` clause.
 
@@ -880,7 +880,7 @@ Progress-reporting operations are never coalesced with identical concurrent oper
 
 | Type | Purpose |
 |---|---|
-| [`DirectoryListing`](Sources/Modules/Storage/Models/Public/DirectoryListing.swift) | A snapshot of file paths and subdirectory names at a given storage path. |
+| [`DirectoryListing`](Sources/Modules/Storage/Models/Public/DirectoryListing.swift) | A snapshot of the file and subdirectory paths at a given storage path. |
 | [`HostedItemMetadata`](Sources/Modules/Storage/Models/Public/HostedItemMetadata.swift) | Metadata for a file upload, including the destination path and optional HTTP headers. |
 | [`HostedItemType`](Sources/Modules/Storage/Models/Public/HostedItemType.swift) | Identifies whether a storage item is a file or a directory. |
 | [`StorageTransferProgress`](Sources/Modules/Storage/Models/Public/StorageTransferProgress.swift) | A snapshot of a transfer's progress, yielded by the progress-reporting operations. |

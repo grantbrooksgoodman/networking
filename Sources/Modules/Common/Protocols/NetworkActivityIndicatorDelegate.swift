@@ -47,19 +47,19 @@ public protocol NetworkActivityIndicatorDelegate {
 
     // MARK: - Methods
 
-    /// Shows the network activity indicator.
-    ///
-    /// The framework calls this method once for each
-    /// in-flight network operation. Balance every call with
-    /// a corresponding call to ``hide()``.
-    func show()
-
     /// Hides the network activity indicator.
     ///
     /// The framework calls this method once for each network
     /// operation that finishes. Each call balances a prior
     /// call to ``show()``.
     func hide()
+
+    /// Shows the network activity indicator.
+    ///
+    /// The framework calls this method once for each
+    /// in-flight network operation. Balance every call with
+    /// a corresponding call to ``hide()``.
+    func show()
 }
 
 /// A network activity indicator delegate that provides
@@ -98,6 +98,26 @@ public struct DefaultNetworkActivityIndicatorDelegate: NetworkActivityIndicatorD
 
     // MARK: - Methods
 
+    /// Decrements the count of in-flight network operations,
+    /// hiding the network activity indicator when no
+    /// operations remain.
+    ///
+    /// Each call balances a prior call to ``show()``. Calls
+    /// that would drive the count below zero have no effect.
+    public func hide() {
+        Self
+            .activityReferenceCount
+            .projectedValue
+            .withValue {
+                $0 = max(
+                    0,
+                    $0 - 1
+                )
+            }
+
+        Self.synchronizeIndicatorVisibility()
+    }
+
     /// Increments the count of in-flight network operations,
     /// showing the network activity indicator if it is not
     /// already visible.
@@ -106,18 +126,11 @@ public struct DefaultNetworkActivityIndicatorDelegate: NetworkActivityIndicatorD
     /// ``hide()``. The indicator remains visible until every
     /// in-flight operation has been balanced.
     public func show() {
-        Self.activityReferenceCount.projectedValue.withValue { $0 += 1 }
-        Self.synchronizeIndicatorVisibility()
-    }
+        Self
+            .activityReferenceCount
+            .projectedValue
+            .withValue { $0 += 1 }
 
-    /// Decrements the count of in-flight network operations,
-    /// hiding the network activity indicator when no
-    /// operations remain.
-    ///
-    /// Each call balances a prior call to ``show()``. Calls
-    /// that would drive the count below zero have no effect.
-    public func hide() {
-        Self.activityReferenceCount.projectedValue.withValue { $0 = max(0, $0 - 1) }
         Self.synchronizeIndicatorVisibility()
     }
 

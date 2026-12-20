@@ -25,7 +25,9 @@ struct NetworkActivityIndicator: View {
 
     // MARK: - Init
 
-    init(_ viewModel: ViewModel<NetworkActivityIndicatorReducer>) {
+    init(
+        _ viewModel: ViewModel<NetworkActivityIndicatorReducer>
+    ) {
         _viewModel = .init(
             wrappedValue: viewModel
                 .observing(
@@ -45,7 +47,7 @@ struct NetworkActivityIndicator: View {
         )
     }
 
-    // MARK: - View
+    // MARK: - Body
 
     var body: some View {
         Button {

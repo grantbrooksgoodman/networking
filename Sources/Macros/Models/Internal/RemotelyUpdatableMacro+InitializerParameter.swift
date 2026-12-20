@@ -41,7 +41,9 @@ extension RemotelyUpdatableMacro {
     static func extractInitializerParameters(
         from declaration: some DeclGroupSyntax
     ) -> [InitializerParameter]? {
-        guard let initializerDeclaration = declaration.memberBlock.members
+        guard let initializerDeclaration = declaration
+            .memberBlock
+            .members
             .compactMap({ $0.decl.as(InitializerDeclSyntax.self) })
             .first else { return nil }
 
@@ -51,14 +53,12 @@ extension RemotelyUpdatableMacro {
             .parameters
             .map {
                 let externalName = $0.firstName.text
-                let internalName = $0.secondName?.text ?? externalName
                 let isUnlabeled = $0.firstName.tokenKind == .wildcard
-                let parameterType = $0.type.trimmedDescription
 
                 return InitializerParameter(
                     externalLabel: isUnlabeled ? nil : externalName,
-                    internalName: internalName,
-                    typeName: parameterType,
+                    internalName: $0.secondName?.text ?? externalName,
+                    typeName: $0.type.trimmedDescription,
                     isUnlabeled: isUnlabeled
                 )
             }

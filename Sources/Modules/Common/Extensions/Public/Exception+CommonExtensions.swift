@@ -63,23 +63,6 @@ public extension Exception {
             )
         }
 
-        /// Creates an exception indicating that a type
-        /// value was not serialized before use.
-        ///
-        /// - Parameters:
-        ///   - data: The unserialized data.
-        ///   - metadata: The exception metadata.
-        public static func notSerialized(
-            data: [String: Any],
-            _ metadata: ExceptionMetadata
-        ) -> Exception {
-            .init(
-                "Type value must be serialized.",
-                userInfo: ["Data": data],
-                metadata: metadata
-            )
-        }
-
         /// Creates an exception indicating that the
         /// specified property is not remotely updatable.
         ///
@@ -94,6 +77,23 @@ public extension Exception {
             .init(
                 "The specified serialization key is not updatable.",
                 userInfo: ["Key": key],
+                metadata: metadata
+            )
+        }
+
+        /// Creates an exception indicating that a type
+        /// value was not serialized before use.
+        ///
+        /// - Parameters:
+        ///   - data: The unserialized data.
+        ///   - metadata: The exception metadata.
+        public static func notSerialized(
+            data: [String: Any],
+            _ metadata: ExceptionMetadata
+        ) -> Exception {
+            .init(
+                "Type value must be serialized.",
+                userInfo: ["Data": data],
                 metadata: metadata
             )
         }
@@ -162,7 +162,9 @@ public extension Exception {
                 )
             }
 
-            guard let type else { return exception("No item exists at the specified key path.") }
+            guard let type else {
+                return exception("No item exists at the specified key path.")
+            }
 
             let actualType = type == .directory ? "file" : "directory"
             let expectedType = type == .directory ? "directory" : "file"
@@ -194,7 +196,9 @@ public extension Exception {
             )
         }
 
-        static func readWriteAccessDisabled(_ metadata: ExceptionMetadata) -> Exception {
+        static func readWriteAccessDisabled(
+            _ metadata: ExceptionMetadata
+        ) -> Exception {
             .init(
                 "Read/write access has been disabled.",
                 isReportable: false,

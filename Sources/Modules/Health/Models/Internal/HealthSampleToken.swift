@@ -18,7 +18,7 @@ import AppSubsystem
 /// recording; all subsequent callers are rejected.
 ///
 /// This mirrors the settle-once pattern used by
-/// `GuardedOperation` (`@LockIsolated didSettle`) for
+/// `GuardedOperation` (`didSettle`) for
 /// continuation safety, applied independently to health
 /// sample recording.
 struct HealthSampleToken {

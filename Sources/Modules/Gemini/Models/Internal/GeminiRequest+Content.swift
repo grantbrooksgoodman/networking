@@ -28,12 +28,14 @@ extension GeminiRequest {
 }
 
 extension GeminiRequest.Content {
+    // MARK: - Types
+
     struct Part: Encodable {
-        // MARK: - Properties
+        /* MARK: Properties */
 
         let text: String
 
-        // MARK: - Init
+        /* MARK: Init */
 
         init(_ text: String) {
             self.text = text
@@ -44,6 +46,8 @@ extension GeminiRequest.Content {
         case system
         case user
     }
+
+    // MARK: - Methods
 
     static func systemPrompt(_ prompt: String) -> GeminiRequest.Content {
         .init(

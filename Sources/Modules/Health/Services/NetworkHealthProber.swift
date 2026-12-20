@@ -60,12 +60,23 @@ struct NetworkHealthProber {
     /// A human-readable summary of probe activity for the
     /// Developer Mode inspection surface.
     var statsDescription: String {
-        let maximumProbesPerHour = Networking.config.networkHealthConfiguration.probeConfiguration?.maximumProbesPerHour ?? 0
+        let maximumProbesPerHour = Networking
+            .config
+            .networkHealthConfiguration
+            .probeConfiguration?
+            .maximumProbesPerHour ?? 0
+
         let now = Date.now
 
         return state.projectedValue.withValue { state in
-            state.probeAttempts.removeAll { now.timeIntervalSince($0) >= Self.budgetWindowSeconds }
-            let remainingBudget = max(maximumProbesPerHour - state.probeAttempts.count, 0)
+            state
+                .probeAttempts
+                .removeAll { now.timeIntervalSince($0) >= Self.budgetWindowSeconds }
+
+            let remainingBudget = max(
+                maximumProbesPerHour - state.probeAttempts.count,
+                0
+            )
 
             guard let lastAttemptAt = state.lastAttemptAt else {
                 return "never · ℛ \(remainingBudget)/\(maximumProbesPerHour)"
@@ -110,13 +121,15 @@ struct NetworkHealthProber {
 
         let pathState = pathStateProvider()
 
-        guard !pathState.isConstrained || probeConfiguration.allowsConstrainedPaths,
-              !pathState.isExpensive || probeConfiguration.allowsExpensivePaths,
+        guard (!pathState.isConstrained || probeConfiguration.allowsConstrainedPaths),
+              (!pathState.isExpensive || probeConfiguration.allowsExpensivePaths),
               !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
 
         let now = Date.now
         let didClaimProbe: Bool = state.projectedValue.withValue { state in
-            state.probeAttempts.removeAll { now.timeIntervalSince($0) >= Self.budgetWindowSeconds }
+            state
+                .probeAttempts
+                .removeAll { now.timeIntervalSince($0) >= Self.budgetWindowSeconds }
 
             guard !state.isProbeInFlight,
                   state.probeAttempts.count < probeConfiguration.maximumProbesPerHour else { return false }
@@ -138,7 +151,9 @@ struct NetworkHealthProber {
 
     // MARK: - Auxiliary
 
-    private func performProbe(with probeConfiguration: NetworkHealthProbeConfiguration) async {
+    private func performProbe(
+        with probeConfiguration: NetworkHealthProbeConfiguration
+    ) async {
         Logger.log(
             "Probing \"\(probeConfiguration.url.absoluteString)\" for network health.",
             domain: .Networking.health,
@@ -168,7 +183,10 @@ struct NetworkHealthProber {
                 outcomeDescription = "cross-host redirect, discarded"
             } else {
                 onLatencySample(elapsed)
-                outcomeDescription = String(format: "%.3fs", elapsed)
+                outcomeDescription = String(
+                    format: "%.3fs",
+                    elapsed
+                )
             }
         } catch {
             if let urlError = error as? URLError,
@@ -181,7 +199,10 @@ struct NetworkHealthProber {
                 // still honest latency evidence.
                 let elapsed = Date.now.timeIntervalSince(startedAt)
                 onLatencySample(elapsed)
-                outcomeDescription = String(format: "%.3fs (non-network error)", elapsed)
+                outcomeDescription = String(
+                    format: "%.3fs (non-network error)",
+                    elapsed
+                )
             }
         }
 

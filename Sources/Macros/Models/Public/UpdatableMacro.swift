@@ -24,6 +24,7 @@ public struct UpdatableMacro: PeerMacro {
                     "@Updatable can only be applied to stored properties."
                 )
             ))
+
             return []
         }
 

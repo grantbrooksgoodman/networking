@@ -34,6 +34,7 @@ public struct RemotelyUpdatableMacro: ExtensionMacro {
                     "@RemotelyUpdatable requires at least one initializer."
                 )
             ))
+
             return []
         }
 
@@ -113,7 +114,9 @@ public struct RemotelyUpdatableMacro: ExtensionMacro {
         from node: AttributeSyntax
     ) -> String {
         guard let arguments = node.arguments,
-              case let .argumentList(argumentList) = arguments else { return "SerializableKey" }
+              case let .argumentList(argumentList) = arguments else {
+            return "SerializableKey"
+        }
 
         for argument in argumentList {
             guard argument.label?.text == "keyType",

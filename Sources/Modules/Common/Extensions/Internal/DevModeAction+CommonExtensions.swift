@@ -14,6 +14,8 @@ import AlertKit
 import AppSubsystem
 
 extension DevModeAction {
+    // MARK: - Properties
+
     static var inspectNetworkHealthAction: DevModeAction {
         @Sendable
         func inspectNetworkHealth() {
@@ -169,7 +171,11 @@ extension DevModeAction {
         )
     }
 
-    private static func switchAction(to environment: NetworkEnvironment) -> DevModeAction {
+    // MARK: - Auxiliary
+
+    private static func switchAction(
+        to environment: NetworkEnvironment
+    ) -> DevModeAction {
         @Sendable
         func switchEnvironment() {
             Task {
@@ -187,7 +193,10 @@ extension DevModeAction {
 
                 await AKAlert(
                     message: "Switched to \(environment.description) environment. You must now restart the app.",
-                    actions: [.init("Exit", style: .destructivePreferred) { exit(0) }]
+                    actions: [.init(
+                        "Exit",
+                        style: .destructivePreferred
+                    ) { exit(0) }]
                 ).present(translating: [])
             }
         }
@@ -205,8 +214,8 @@ extension DevModeAction {
     ) -> SquareIconView.Configuration {
         let symbolName = switch environment {
         case .development: "hammer.fill"
-        case .production: "shippingbox.fill"
         case .staging: "theatermasks.fill"
+        case .production: "shippingbox.fill"
         }
 
         return .init(

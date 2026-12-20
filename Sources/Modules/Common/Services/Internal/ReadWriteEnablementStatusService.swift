@@ -33,16 +33,3 @@ struct ReadWriteEnablementStatusService {
         }
     }
 }
-
-extension Networking {
-    // MARK: - Properties
-
-    private static let _isReadWriteEnabled = LockIsolated(true)
-
-    // MARK: - Computed Properties
-
-    static var isReadWriteEnabled: Bool {
-        get { _isReadWriteEnabled.wrappedValue }
-        set { _isReadWriteEnabled.wrappedValue = newValue }
-    }
-}

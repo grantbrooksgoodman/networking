@@ -13,6 +13,10 @@ import SwiftUI
 import AppSubsystem
 
 struct NetworkActivityIndicatorReducer: Reducer {
+    // MARK: - Constants Accessors
+
+    private typealias Floats = AppConstants.CGFloats.NetworkActivityIndicator
+
     // MARK: - Dependencies
 
     @Dependency(\.build) private var build: Build
@@ -30,10 +34,6 @@ struct NetworkActivityIndicatorReducer: Reducer {
     // MARK: - State
 
     struct State: Equatable {
-        /* MARK: Constants Accessors */
-
-        typealias Floats = AppConstants.CGFloats.NetworkActivityIndicator
-
         /* MARK: Types */
 
         enum TaskID {
@@ -57,13 +57,19 @@ struct NetworkActivityIndicatorReducer: Reducer {
 
         @MainActor
         var progressViewTintColor: Color? {
-            Networking.config.activityIndicatorDelegate.progressViewTintColor
+            Networking
+                .config
+                .activityIndicatorDelegate
+                .progressViewTintColor
         }
     }
 
     // MARK: - Reduce
 
-    func reduce(into state: inout State, action: Action) -> Effect<Action> {
+    func reduce(
+        into state: inout State,
+        action: Action
+    ) -> Effect<Action> {
         switch action {
         case .healthChanged:
             state.backgroundColor = Networking
@@ -75,12 +81,18 @@ struct NetworkActivityIndicatorReducer: Reducer {
             return hideIndicatorEffect
 
         case .hideIndicator:
-            guard state.isVisible else { return .none }
+            guard state.isVisible else {
+                return .none
+            }
+
             state.isVisible = false
-            state.yOffset = State.Floats.hiddenYOffset
+            state.yOffset = Floats.hiddenYOffset
 
         case .indicatorTapped:
-            guard state.allowsHitTesting else { return .none }
+            guard state.allowsHitTesting else {
+                return .none
+            }
+
             return .fireAndForget { @MainActor in
                 guard let tapAction = Networking
                     .config
@@ -121,9 +133,12 @@ struct NetworkActivityIndicatorReducer: Reducer {
             }
 
             guard isVisible,
-                  state.isVisible != canShowIndicator else { return activityChangeEffects() }
+                  state.isVisible != canShowIndicator else {
+                return activityChangeEffects()
+            }
+
             state.isVisible = canShowIndicator
-            state.yOffset = canShowIndicator ? 0 : State.Floats.hiddenYOffset
+            state.yOffset = canShowIndicator ? 0 : Floats.hiddenYOffset
             return activityChangeEffects()
         }
 
@@ -133,7 +148,9 @@ struct NetworkActivityIndicatorReducer: Reducer {
     // MARK: - Auxiliary
 
     private var hideIfInactiveEffect: Effect<Action> {
-        .task(delay: .seconds(State.Floats.hideIfInactiveTaskDelaySeconds)) {
+        .task(
+            delay: .seconds(Floats.hideIfInactiveTaskDelaySeconds)
+        ) {
             guard !SharedState(\.isNetworkActivityOccurring)
                 .wrappedValue else { return nil }
             return .hideIfInactive
@@ -149,7 +166,9 @@ struct NetworkActivityIndicatorReducer: Reducer {
         .cancel(id: State.TaskID.hideIndicator)
             .merge(
                 with:
-                .task(delay: .seconds(State.Floats.hideIndicatorTaskDelaySeconds)) {
+                .task(
+                    delay: .seconds(Floats.hideIndicatorTaskDelaySeconds)
+                ) {
                     .hideIndicator
                 }
                 .cancellable(id: State.TaskID.hideIndicator)

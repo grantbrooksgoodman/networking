@@ -90,7 +90,10 @@ enum DatabaseOperation: EncodedHashable, @unchecked Sendable {
             atPath: path,
             cacheStrategy: cacheStrategy
         ):
-            guard cacheStrategy == .adaptive else { return self }
+            guard cacheStrategy == .adaptive else {
+                return self
+            }
+
             return .getValues(
                 atPath: path,
                 cacheStrategy: NetworkHealthResolver.resolve(
@@ -104,7 +107,10 @@ enum DatabaseOperation: EncodedHashable, @unchecked Sendable {
             strategy: strategy,
             cacheStrategy: cacheStrategy
         ):
-            guard cacheStrategy == .adaptive else { return self }
+            guard cacheStrategy == .adaptive else {
+                return self
+            }
+
             return .queryValues(
                 atPath: path,
                 strategy: strategy,
@@ -122,17 +128,19 @@ enum DatabaseOperation: EncodedHashable, @unchecked Sendable {
 
     // MARK: - JSON Identifier
 
-    private func jsonIdentifier(
-        for value: Any
-    ) -> String {
+    private func jsonIdentifier(for value: Any) -> String {
         let jsonObject = JSONSerialization.isValidJSONObject(value) ? value : [value]
         guard let data = try? JSONSerialization.data(
             withJSONObject: jsonObject,
             options: .sortedKeys
-        ), let string = String(
-            data: data,
-            encoding: .utf8
-        ) else { return "<invalid object>" }
+        ),
+              let string = String(
+                  data: data,
+                  encoding: .utf8
+              ) else {
+            return "<invalid object>"
+        }
+
         return string
     }
 }

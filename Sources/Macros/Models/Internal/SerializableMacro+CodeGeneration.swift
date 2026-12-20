@@ -11,6 +11,8 @@ import SwiftSyntax
 import SwiftSyntaxMacros
 
 extension SerializableMacro {
+    // MARK: - Methods
+
     static func generateCanDecodeMethod(
         _ properties: [SerializedProperty]
     ) -> String {
@@ -177,7 +179,11 @@ extension SerializableMacro {
                 from: property.propertyType
             )
 
-            lines.append("    guard let raw_\(property.propertyName) = data[SerializableKey.\(property.propertyName).rawValue] as? \(property.encodedTypeName!) else {")
+            lines.append(
+                "    guard let raw_\(property.propertyName) = " +
+                    "data[SerializableKey.\(property.propertyName).rawValue] as? \(property.encodedTypeName!) else {"
+            )
+
             lines.append("        throw .Networking.decodingFailed(data: data, .init(sender: Self.self))")
             lines.append("    }")
             lines.append("")

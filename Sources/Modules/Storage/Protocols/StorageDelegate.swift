@@ -288,7 +288,9 @@ public protocol StorageDelegate: Sendable {
     /// - Parameter globalCacheStrategy: The cache
     ///   strategy to apply globally, or `nil` to clear
     ///   the override.
-    func setGlobalCacheStrategy(_ globalCacheStrategy: CacheStrategy?)
+    func setGlobalCacheStrategy(
+        _ globalCacheStrategy: CacheStrategy?
+    )
 
     /// Returns the size of the item at the specified
     /// path, in kilobytes.

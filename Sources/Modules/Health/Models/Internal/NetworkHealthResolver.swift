@@ -16,8 +16,6 @@ import Foundation
 /// the resolution logic cannot drift between the database and
 /// storage funnels.
 enum NetworkHealthResolver {
-    // MARK: - Methods
-
     /// Returns a concrete cache strategy for the current health.
     ///
     /// - Parameters:

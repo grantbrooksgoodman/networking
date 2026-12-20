@@ -15,8 +15,6 @@ import AppSubsystem
 import FirebaseCore
 import FirebaseDatabase
 
-// MARK: - Networking
-
 /// A framework for integrating backend services into
 /// iOS apps.
 ///
@@ -45,7 +43,7 @@ import FirebaseDatabase
 ///
 /// ## Accessing Services
 ///
-/// After initialization, use the ``@Dependency``
+/// After initialization, use the `@Dependency`
 /// property wrapper to access networking services:
 ///
 /// ```swift
@@ -69,7 +67,7 @@ import FirebaseDatabase
 /// )
 /// ```
 public enum Networking {
-    /* MARK: Properties */
+    // MARK: - Properties
 
     /// The shared configuration for the Networking
     /// framework.
@@ -92,14 +90,14 @@ public enum Networking {
 
     private static let _didInitialize = LockIsolated(false)
 
-    /* MARK: Computed Properties */
+    // MARK: - Computed Properties
 
     private static var didInitialize: Bool {
         get { _didInitialize.wrappedValue }
         set { _didInitialize.wrappedValue = newValue }
     }
 
-    /* MARK: Initialize */
+    // MARK: - Initialize
 
     /// Configures the framework and prepares all
     /// internal services for use.
@@ -149,17 +147,13 @@ public enum Networking {
     ///   immediately after ``initialize()`` and before any read,
     ///   write, or prewarm.
     @MainActor
-    public static func setVerboseFirebaseLoggingEnabled(
-        _ enabled: Bool
-    ) {
+    public static func setVerboseFirebaseLoggingEnabled(_ enabled: Bool) {
         FirebaseDatabase.Database.setLoggingEnabled(enabled)
         FirebaseConfiguration.shared.setLoggerLevel(
             enabled ? .debug : .notice
         )
     }
 }
-
-// MARK: - Config
 
 public extension Networking {
     /// The configuration object for the Networking
@@ -182,7 +176,7 @@ public extension Networking {
     /// )
     /// ```
     struct Config: Sendable {
-        /* MARK: Properties */
+        // MARK: - Properties
 
         fileprivate static let shared = Config()
 
@@ -200,7 +194,7 @@ public extension Networking {
         private let _networkHealthConfiguration = LockIsolated(NetworkHealthConfiguration.default)
         private let _storageDelegate = LockIsolated<StorageDelegate>(Storage())
 
-        /* MARK: Computed Properties */
+        // MARK: - Computed Properties
 
         /// The verbosity level for AI-enhanced
         /// translation status messages.
@@ -288,7 +282,7 @@ public extension Networking {
             _storageDelegate.wrappedValue
         }
 
-        /* MARK: Init */
+        // MARK: - Init
 
         private init() {
             guard Networking.didInitialize else {
@@ -296,7 +290,7 @@ public extension Networking {
             }
         }
 
-        /* MARK: Set Environment */
+        // MARK: - Set Environment
 
         /// Sets the active network environment.
         ///
@@ -308,14 +302,12 @@ public extension Networking {
         ///
         /// - Parameter environment: The environment to
         ///   activate.
-        public func setEnvironment(
-            _ environment: NetworkEnvironment
-        ) {
+        public func setEnvironment(_ environment: NetworkEnvironment) {
             @Persistent(.networkEnvironment) var persistedValue: NetworkEnvironment?
             persistedValue = environment
         }
 
-        /* MARK: Enhanced Translation Configuration */
+        // MARK: - Enhanced Translation Configuration
 
         /// Sets the verbosity level for AI-enhanced
         /// translation status messages.
@@ -359,7 +351,7 @@ public extension Networking {
             _networkHealthConfiguration.wrappedValue = networkHealthConfiguration
         }
 
-        /* MARK: Delegate Registration */
+        // MARK: - Delegate Registration
 
         /// Registers one or more custom delegates in a
         /// single call.
@@ -415,8 +407,7 @@ public extension Networking {
                 healthDelegate != nil ||
                 hostedTranslationDelegate != nil ||
                 storageDelegate != nil else {
-                assertionFailure("No delegates provided in arguments.")
-                return
+                return assertionFailure("No delegates provided in arguments.")
             }
 
             if let activityIndicatorDelegate { _activityIndicatorDelegate.wrappedValue = activityIndicatorDelegate }
@@ -447,10 +438,32 @@ public extension Networking {
         ///   register.
         ///
         /// - SeeAlso: ``AuthDelegate``
-        public func registerAuthDelegate(
-            _ authDelegate: AuthDelegate
-        ) {
+        public func registerAuthDelegate(_ authDelegate: AuthDelegate) {
             register(authDelegate: authDelegate)
+        }
+
+        /// Registers a custom database delegate.
+        ///
+        /// - Parameter databaseDelegate: The delegate
+        ///   to register.
+        ///
+        /// - SeeAlso: ``DatabaseDelegate``
+        public func registerDatabaseDelegate(
+            _ databaseDelegate: DatabaseDelegate
+        ) {
+            register(databaseDelegate: databaseDelegate)
+        }
+
+        /// Registers a custom Gemini API key delegate.
+        ///
+        /// - Parameter geminiAPIKeyDelegate: The
+        ///   delegate to register.
+        ///
+        /// - SeeAlso: ``GeminiAPIKeyDelegate``
+        public func registerGeminiAPIKeyDelegate(
+            _ geminiAPIKeyDelegate: GeminiAPIKeyDelegate
+        ) {
+            register(geminiAPIKeyDelegate: geminiAPIKeyDelegate)
         }
 
         /// Registers a custom network health delegate.
@@ -476,30 +489,6 @@ public extension Networking {
             _ hostedTranslationDelegate: HostedTranslationDelegate
         ) {
             register(hostedTranslationDelegate: hostedTranslationDelegate)
-        }
-
-        /// Registers a custom database delegate.
-        ///
-        /// - Parameter databaseDelegate: The delegate
-        ///   to register.
-        ///
-        /// - SeeAlso: ``DatabaseDelegate``
-        public func registerDatabaseDelegate(
-            _ databaseDelegate: DatabaseDelegate
-        ) {
-            register(databaseDelegate: databaseDelegate)
-        }
-
-        /// Registers a custom Gemini API key delegate.
-        ///
-        /// - Parameter geminiAPIKeyDelegate: The
-        ///   delegate to register.
-        ///
-        /// - SeeAlso: ``GeminiAPIKeyDelegate``
-        public func registerGeminiAPIKeyDelegate(
-            _ geminiAPIKeyDelegate: GeminiAPIKeyDelegate
-        ) {
-            register(geminiAPIKeyDelegate: geminiAPIKeyDelegate)
         }
 
         /// Registers a custom storage delegate.

@@ -93,12 +93,15 @@ struct GeminiService {
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .joined(separator: "\n\n")
 
-            Logger.log(.init(
-                "Gemini response had multiple candidates.",
-                isReportable: false,
-                userInfo: ["ConcatenatedCandidates": concatenatedCandidates],
-                metadata: .init(sender: self)
-            ), domain: .Networking.hostedTranslation)
+            Logger.log(
+                .init(
+                    "Gemini response had multiple candidates.",
+                    isReportable: false,
+                    userInfo: ["ConcatenatedCandidates": concatenatedCandidates],
+                    metadata: .init(sender: self)
+                ),
+                domain: .Networking.hostedTranslation
+            )
         }
 
         guard let enhancedOutput = candidates
@@ -276,7 +279,11 @@ struct GeminiService {
         var urlRequest = URLRequest(url: url)
         urlRequest.assumesHTTP3Capable = true
         urlRequest.httpMethod = "POST"
-        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue(
+            "application/json",
+            forHTTPHeaderField: "Content-Type"
+        )
+
         urlRequest.timeoutInterval = GeminiConstants.enhancementRequestTimeoutInterval
 
         do {
@@ -291,9 +298,12 @@ struct GeminiService {
     }
 
     private func recordNetworkFailure(_ error: any Error) {
-        guard Networking.config.networkHealthConfiguration.isURLSessionMetricsEnabled,
-              let urlError = error as? URLError,
-              urlError.isNetworkLevelFailure else { return }
+        guard Networking
+            .config
+            .networkHealthConfiguration
+            .isURLSessionMetricsEnabled,
+            let urlError = error as? URLError,
+            urlError.isNetworkLevelFailure else { return }
 
         Networking.config.healthDelegate.record(
             .probeFailure(timeoutSeconds: urlSession.configuration.timeoutIntervalForRequest)

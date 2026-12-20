@@ -8,8 +8,6 @@
 /* Native */
 import Foundation
 
-// MARK: - NetworkHealth
-
 /// A representation of the network's current usability.
 ///
 /// `NetworkHealth` communicates the quality of the device's
@@ -41,7 +39,7 @@ public enum NetworkHealth: Equatable, Sendable {
     /// or after a prolonged period of inactivity.
     case unknown
 
-    // MARK: - Computed Properties
+    // MARK: - Properties
 
     /// A Boolean value indicating whether the health is ``unknown``.
     public var isUnknown: Bool {
@@ -68,8 +66,6 @@ public enum NetworkHealth: Equatable, Sendable {
         }
     }
 }
-
-// MARK: - NetworkHealthTier
 
 /// A discrete classification of network quality derived from
 /// the health score.

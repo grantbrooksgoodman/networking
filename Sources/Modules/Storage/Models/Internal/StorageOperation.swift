@@ -20,9 +20,7 @@ enum StorageOperation: EncodedHashable {
         includeItemsInSubdirectories: Bool
     )
 
-    case deleteItem(
-        atPath: String
-    )
+    case deleteItem(atPath: String)
 
     case downloadAllItems(
         atPath: String,
@@ -37,9 +35,7 @@ enum StorageOperation: EncodedHashable {
         cacheStrategy: CacheStrategy
     )
 
-    case enumerateEmptyDirectories(
-        startingAt: String
-    )
+    case enumerateEmptyDirectories(startingAt: String)
 
     case getDirectoryListing(
         atPath: String,
@@ -52,9 +48,7 @@ enum StorageOperation: EncodedHashable {
         cacheStrategy: CacheStrategy
     )
 
-    case sizeInKilobytes(
-        ofItemAtPath: String
-    )
+    case sizeInKilobytes(ofItemAtPath: String)
 
     case upload(
         _ data: Data,
@@ -65,71 +59,6 @@ enum StorageOperation: EncodedHashable {
         atURL: URL,
         metadata: HostedItemMetadata
     )
-
-    // MARK: - Methods
-
-    /// Returns a copy with any ``CacheStrategy/adaptive``
-    /// cache strategy resolved to a concrete value based
-    /// on the current network health.
-    func resolvingAdaptiveCacheStrategy() -> StorageOperation {
-        switch self {
-        case let .downloadAllItems(
-            atPath: path,
-            toDirectory: directory,
-            includeItemsInSubdirectories: includeSubdirs,
-            cacheStrategy: cacheStrategy
-        ):
-            guard cacheStrategy == .adaptive else { return self }
-            return .downloadAllItems(
-                atPath: path,
-                toDirectory: directory,
-                includeItemsInSubdirectories: includeSubdirs,
-                cacheStrategy: NetworkHealthResolver.resolve(
-                    health: Networking.config.healthDelegate.health,
-                    configuration: Networking.config.networkHealthConfiguration
-                )
-            )
-
-        case let .downloadItem(
-            atPath: path,
-            toLocalPath: localPath,
-            cacheStrategy: cacheStrategy
-        ):
-            guard cacheStrategy == .adaptive else { return self }
-            return .downloadItem(
-                atPath: path,
-                toLocalPath: localPath,
-                cacheStrategy: NetworkHealthResolver.resolve(
-                    health: Networking.config.healthDelegate.health,
-                    configuration: Networking.config.networkHealthConfiguration
-                )
-            )
-
-        case let .itemExists(
-            asItemType: itemType,
-            atPath: path,
-            cacheStrategy: cacheStrategy
-        ):
-            guard cacheStrategy == .adaptive else { return self }
-            return .itemExists(
-                asItemType: itemType,
-                atPath: path,
-                cacheStrategy: NetworkHealthResolver.resolve(
-                    health: Networking.config.healthDelegate.health,
-                    configuration: Networking.config.networkHealthConfiguration
-                )
-            )
-
-        case .deleteAllItems,
-             .deleteItem,
-             .enumerateEmptyDirectories,
-             .getDirectoryListing,
-             .sizeInKilobytes,
-             .upload,
-             .uploadFile:
-            return self
-        }
-    }
 
     // MARK: - Properties
 
@@ -171,9 +100,7 @@ enum StorageOperation: EncodedHashable {
                 cacheStrategy.rawValue,
             ]
 
-        case let .enumerateEmptyDirectories(
-            startingAt
-        ):
+        case let .enumerateEmptyDirectories(startingAt):
             [startingAt]
 
         case let .getDirectoryListing(
@@ -196,9 +123,7 @@ enum StorageOperation: EncodedHashable {
                 cacheStrategy.rawValue,
             ]
 
-        case let .sizeInKilobytes(
-            ofItemAtPath
-        ):
+        case let .sizeInKilobytes(ofItemAtPath):
             [ofItemAtPath]
 
         case let .upload(
@@ -220,10 +145,92 @@ enum StorageOperation: EncodedHashable {
             ]
         }
     }
+
+    // MARK: - Methods
+
+    /// Returns a copy with any ``CacheStrategy/adaptive``
+    /// cache strategy resolved to a concrete value based
+    /// on the current network health.
+    func resolvingAdaptiveCacheStrategy() -> StorageOperation {
+        switch self {
+        case .deleteAllItems,
+             .deleteItem,
+             .enumerateEmptyDirectories,
+             .getDirectoryListing,
+             .sizeInKilobytes,
+             .upload,
+             .uploadFile:
+            return self
+
+        case let .downloadAllItems(
+            atPath: path,
+            toDirectory: directory,
+            includeItemsInSubdirectories: includeSubdirs,
+            cacheStrategy: cacheStrategy
+        ):
+            guard cacheStrategy == .adaptive else {
+                return self
+            }
+
+            return .downloadAllItems(
+                atPath: path,
+                toDirectory: directory,
+                includeItemsInSubdirectories: includeSubdirs,
+                cacheStrategy: NetworkHealthResolver.resolve(
+                    health: Networking.config.healthDelegate.health,
+                    configuration: Networking.config.networkHealthConfiguration
+                )
+            )
+
+        case let .downloadItem(
+            atPath: path,
+            toLocalPath: localPath,
+            cacheStrategy: cacheStrategy
+        ):
+            guard cacheStrategy == .adaptive else {
+                return self
+            }
+
+            return .downloadItem(
+                atPath: path,
+                toLocalPath: localPath,
+                cacheStrategy: NetworkHealthResolver.resolve(
+                    health: Networking.config.healthDelegate.health,
+                    configuration: Networking.config.networkHealthConfiguration
+                )
+            )
+
+        case let .itemExists(
+            asItemType: itemType,
+            atPath: path,
+            cacheStrategy: cacheStrategy
+        ):
+            guard cacheStrategy == .adaptive else {
+                return self
+            }
+
+            return .itemExists(
+                asItemType: itemType,
+                atPath: path,
+                cacheStrategy: NetworkHealthResolver.resolve(
+                    health: Networking.config.healthDelegate.health,
+                    configuration: Networking.config.networkHealthConfiguration
+                )
+            )
+        }
+    }
 }
 
 private extension Data {
     var encodedHash: String {
-        SHA256.hash(data: self).compactMap { String(format: "%02x", $0) }.joined()
+        SHA256
+            .hash(data: self)
+            .compactMap {
+                String(
+                    format: "%02x",
+                    $0
+                )
+            }
+            .joined()
     }
 }
