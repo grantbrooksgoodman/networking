@@ -168,10 +168,9 @@ struct Auth: AuthDelegate {
 
         firebaseAuth.languageCode = languageCode
 
-        let formattedNumber = "+\(internationalNumber.digits)"
         do {
             return try await phoneAuthProvider.verifyPhoneNumber(
-                formattedNumber,
+                "+\(internationalNumber.digits)",
                 uiDelegate: nil
             )
         } catch {

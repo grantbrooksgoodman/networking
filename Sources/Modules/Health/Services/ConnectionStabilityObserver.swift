@@ -29,9 +29,8 @@ import FirebaseDatabase
 /// the grace period after foregrounding are app lifecycle, not
 /// network evidence, and are filtered out.
 ///
-/// > Important: An attached observer keeps the realtime
-/// > connection alive. Attach only once the app has shown
-/// > evidence of realtime database use.
+/// - Important: An attached observer keeps the realtime
+/// connection alive.
 struct ConnectionStabilityObserver {
     // MARK: - Types
 
@@ -80,7 +79,9 @@ struct ConnectionStabilityObserver {
 
     // MARK: - Init
 
-    init(onEvent: @escaping @Sendable (NetworkHealthEvent) -> Void) {
+    init(
+        onEvent: @escaping @Sendable (NetworkHealthEvent) -> Void
+    ) {
         self.onEvent = onEvent
     }
 
@@ -105,7 +106,9 @@ struct ConnectionStabilityObserver {
                 handleConnectedStateChange($0.value as? Bool ?? false)
             }
 
-        state.projectedValue.withValue { $0.observerHandle = handle }
+        state
+            .projectedValue
+            .withValue { $0.observerHandle = handle }
     }
 
     /// Removes the `.info/connected` observer and discards
@@ -138,7 +141,11 @@ struct ConnectionStabilityObserver {
     // MARK: - Auxiliary
 
     private func handleConnectedStateChange(_ isConnected: Bool) {
-        let flapForegroundGraceSeconds = Networking.config.networkHealthConfiguration.flapForegroundGraceSeconds
+        let flapForegroundGraceSeconds = Networking
+            .config
+            .networkHealthConfiguration
+            .flapForegroundGraceSeconds
+
         let isOnline = isOnline
         let now = Date.now
 

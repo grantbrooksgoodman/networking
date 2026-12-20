@@ -46,7 +46,10 @@ public struct StorageTransferProgress: Equatable, Sendable {
     public var fractionCompleted: Double {
         guard totalBytes > 0 else { return 0 }
         return min(
-            max(Double(completedBytes) / Double(totalBytes), 0),
+            max(
+                Double(completedBytes) / Double(totalBytes),
+                0
+            ),
             1
         )
     }

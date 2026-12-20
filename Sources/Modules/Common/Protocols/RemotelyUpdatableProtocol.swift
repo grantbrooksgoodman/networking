@@ -167,6 +167,27 @@ public protocol RemotelyUpdatable: Serializable {
         for keyPath: PartialKeyPath<Self>
     ) -> SerializableKey?
 
+    /// Called after a successful database write to perform
+    /// any post-update side effects.
+    ///
+    /// The default implementation returns `updated`
+    /// unchanged.
+    ///
+    /// - Parameters:
+    ///   - updated: The locally modified instance produced
+    ///     by ``modifyKey(_:withValue:)``, or the instance
+    ///     returned by ``WriteAction/handled(_:)``.
+    ///   - key: The serialization key that was updated.
+    ///
+    /// - Returns: The final updated instance.
+    ///
+    /// - Throws: An `Exception` if post-update processing
+    ///   fails.
+    func didWrite(
+        _ updated: Self,
+        forKey key: SerializableKey
+    ) async throws(Exception) -> Self
+
     /// Returns a modified in-memory copy of the receiver
     /// with the specified key set to the given value, or
     /// `nil` if the value cannot be applied.
@@ -216,27 +237,6 @@ public protocol RemotelyUpdatable: Serializable {
         forKey key: SerializableKey,
         updating updated: Self
     ) async throws(Exception) -> WriteAction<Self>
-
-    /// Called after a successful database write to perform
-    /// any post-update side effects.
-    ///
-    /// The default implementation returns `updated`
-    /// unchanged.
-    ///
-    /// - Parameters:
-    ///   - updated: The locally modified instance produced
-    ///     by ``modifyKey(_:withValue:)``, or the instance
-    ///     returned by ``WriteAction/handled(_:)``.
-    ///   - key: The serialization key that was updated.
-    ///
-    /// - Returns: The final updated instance.
-    ///
-    /// - Throws: An `Exception` if post-update processing
-    ///   fails.
-    func didWrite(
-        _ updated: Self,
-        forKey key: SerializableKey
-    ) async throws(Exception) -> Self
 }
 
 private protocol OptionalValue {
@@ -269,6 +269,13 @@ public extension RemotelyUpdatable {
         for keyPath: PartialKeyPath<Self>
     ) -> SerializableKey? {
         nil
+    }
+
+    func didWrite(
+        _ updated: Self,
+        forKey key: SerializableKey
+    ) async throws(Exception) -> Self {
+        updated
     }
 
     /// Atomically transforms the value for the property at
@@ -473,13 +480,6 @@ public extension RemotelyUpdatable {
         updating updated: Self
     ) async throws(Exception) -> WriteAction<Self> {
         .proceed
-    }
-
-    func didWrite(
-        _ updated: Self,
-        forKey key: SerializableKey
-    ) async throws(Exception) -> Self {
-        updated
     }
 }
 
@@ -716,8 +716,7 @@ extension Array: SerializableCollection where Element: Serializable {
 
         var elements = [Element]()
         for representation in representations {
-            let element = try await Element(from: representation)
-            elements.append(element)
+            elements.append(try await Element(from: representation))
         }
 
         return elements

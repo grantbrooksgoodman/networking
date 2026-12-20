@@ -147,7 +147,10 @@ struct NetworkHealthService: NetworkHealthDelegate {
         let health = health
         let scoreDescription = if let score = health.score,
                                   let tier = health.tier {
-            String(format: "%.2f", score) + " (\(tier.rawValue.capitalized))"
+            String(
+                format: "%.2f",
+                score
+            ) + " (\(tier.rawValue.capitalized))"
         } else {
             "unknown"
         }
@@ -233,22 +236,36 @@ struct NetworkHealthService: NetworkHealthDelegate {
             }
     }
 
-    private func formattedBytesPerSecond(_ bytesPerSecond: Double) -> String {
+    private func formattedBytesPerSecond(
+        _ bytesPerSecond: Double
+    ) -> String {
         if bytesPerSecond >= 1_048_576 {
-            return String(format: "%.1f MB/s", bytesPerSecond / 1_048_576)
+            return String(
+                format: "%.1f MB/s",
+                bytesPerSecond / 1_048_576
+            )
         }
 
         if bytesPerSecond >= 1024 {
-            return String(format: "%.1f KB/s", bytesPerSecond / 1024)
+            return String(
+                format: "%.1f KB/s",
+                bytesPerSecond / 1024
+            )
         }
 
-        return String(format: "%.0f B/s", bytesPerSecond)
+        return String(
+            format: "%.0f B/s",
+            bytesPerSecond
+        )
     }
 
     private func formattedSeconds(_ seconds: TimeInterval) -> String {
         seconds < 1
             ? "\(Int(seconds * 1000)) ms"
-            : String(format: "%.2f s", seconds)
+            : String(
+                format: "%.2f s",
+                seconds
+            )
     }
 
     private func handlePathUpdate(_ path: NWPath) {
@@ -294,7 +311,9 @@ struct NetworkHealthService: NetworkHealthDelegate {
         }
     }
 
-    private func interfaceDescription(_ interfaceType: NWInterface.InterfaceType?) -> String {
+    private func interfaceDescription(
+        _ interfaceType: NWInterface.InterfaceType?
+    ) -> String {
         switch interfaceType {
         case .cellular?: "Cellular"
         case .loopback?: "Loopback"
@@ -308,8 +327,14 @@ struct NetworkHealthService: NetworkHealthDelegate {
     /// Fire-and-forget probe trigger; bails immediately when
     /// probing is unconfigured so unconfigured behavior is
     /// identical to baseline.
-    private func maybeProbe(afterDelay delay: Duration? = nil) {
-        guard Networking.config.networkHealthConfiguration.probeConfiguration != nil else { return }
+    private func maybeProbe(
+        afterDelay delay: Duration? = nil
+    ) {
+        guard Networking
+            .config
+            .networkHealthConfiguration
+            .probeConfiguration != nil else { return }
+
         let prober = createProberIfNeeded()
         Task {
             if let delay {
@@ -360,10 +385,14 @@ struct NetworkHealthService: NetworkHealthDelegate {
         #endif
     }
 
-    /// Lazily attaches the connection stability observer on the
-    /// first database latency sample – evidence the app actually
-    /// uses the realtime database. An observer attached eagerly
-    /// would itself keep the realtime connection alive.
+    /// When monitoring is enabled, the first call to
+    /// `recordLatencySample(seconds:)` or
+    /// `recordCensoredLatencySample(seconds:)` attaches the
+    /// observer.
+    ///
+    /// Listing directories, deleting files, or fetching file
+    /// metadata can trigger monitoring even if your app uses
+    /// only Cloud Storage.
     private func startConnectionStabilityMonitoringIfNeeded() {
         guard Networking
             .config
@@ -405,7 +434,10 @@ struct NetworkHealthService: NetworkHealthDelegate {
         _ update: @escaping @Sendable (HealthEstimator, EstimatorContext) async -> NetworkHealth
     ) {
         Task {
-            await publish(update(estimator, estimatorContext))
+            await publish(update(
+                estimator,
+                estimatorContext
+            ))
         }
     }
 }
@@ -413,8 +445,6 @@ struct NetworkHealthService: NetworkHealthDelegate {
 /// A point-in-time snapshot of the estimator's inputs,
 /// captured when an update executes.
 private struct EstimatorContext {
-    // MARK: - Properties
-
     let configuration: NetworkHealthConfiguration
     let isOnline: Bool
     let pathState: PathState
@@ -423,8 +453,6 @@ private struct EstimatorContext {
 /// A point-in-time snapshot of the estimator's channel state,
 /// used to build the Developer Mode inspection summary.
 private struct EstimatorStatistics {
-    // MARK: - Properties
-
     let failureFraction: Double
     let flapCount: Double
     let lastTransferBytesPerSecond: Double?
@@ -452,7 +480,10 @@ private actor HealthEstimator {
     /// The latency channel's coefficient of variation – the
     /// standard deviation of its samples relative to their mean.
     private var latencyDispersion: Double {
-        latencyChannel.standardDeviation / max(latencyChannel.mean, 0.001)
+        latencyChannel.standardDeviation / max(
+            latencyChannel.mean,
+            0.001
+        )
     }
 
     /// The throughput channel's standard deviation, in
@@ -463,7 +494,9 @@ private actor HealthEstimator {
 
     // MARK: - Methods
 
-    func computeHealth(context: EstimatorContext) -> NetworkHealth {
+    func computeHealth(
+        context: EstimatorContext
+    ) -> NetworkHealth {
         let configuration = context.configuration
         let pathState = context.pathState
 
@@ -495,7 +528,10 @@ private actor HealthEstimator {
         }
 
         let latencyScore = channelScore(
-            mean: log2(max(latencyChannel.mean, 0.001)),
+            mean: log2(max(
+                latencyChannel.mean,
+                0.001
+            )),
             floor: log2(configuration.latencyFloor),
             ceiling: log2(configuration.latencyCeiling),
             inverted: true,
@@ -537,7 +573,13 @@ private actor HealthEstimator {
             score *= configuration.expensivePenalty
         }
 
-        score = min(max(score, 0), 1)
+        score = min(
+            max(
+                score,
+                0
+            ),
+            1
+        )
 
         // A prior, never a boost: measurements always speak
         // first; the cap only stops a starved estimator from
@@ -546,9 +588,17 @@ private actor HealthEstimator {
            pathState.interfaceType == .cellular {
             switch pathState.radioTechnology {
             case .intermediate:
-                score = min(score, configuration.intermediateRadioScoreCap)
+                score = min(
+                    score,
+                    configuration.intermediateRadioScoreCap
+                )
+
             case .legacy:
-                score = min(score, configuration.legacyRadioScoreCap)
+                score = min(
+                    score,
+                    configuration.legacyRadioScoreCap
+                )
+
             case .modern,
                  .unknown:
                 break
@@ -646,7 +696,11 @@ private actor HealthEstimator {
             return computeHealth(context: context)
         }
 
-        let bytesPerSecond = Double(bytes) / max(seconds, 0.001)
+        let bytesPerSecond = Double(bytes) / max(
+            seconds,
+            0.001
+        )
+
         lastTransferBytesPerSecond = bytesPerSecond
 
         throughputChannel.record(
@@ -665,7 +719,9 @@ private actor HealthEstimator {
         throughputChannel.reset()
     }
 
-    func statistics(context: EstimatorContext) -> EstimatorStatistics {
+    func statistics(
+        context: EstimatorContext
+    ) -> EstimatorStatistics {
         let halfLife = context.configuration.halfLife
         let now = Date.now
 
@@ -710,14 +766,36 @@ private actor HealthEstimator {
         jitterCeiling: Double,
         jitterPenaltyWeight: Double
     ) -> Double {
-        guard ceiling > floor else { return 0.5 }
+        guard ceiling > floor else {
+            return 0.5
+        }
 
         let normalized = (mean - floor) / (ceiling - floor)
-        let clamped = min(max(normalized, 0), 1)
+        let clamped = min(
+            max(
+                normalized,
+                0
+            ),
+            1
+        )
+
         let rampScore = inverted ? 1.0 - clamped : clamped
 
-        let normalizedDispersion = min(dispersion / max(jitterCeiling, 0.001), 1)
-        let jitterPenalty = min(max(jitterPenaltyWeight * normalizedDispersion, 0), 1)
+        let normalizedDispersion = min(
+            dispersion / max(
+                jitterCeiling,
+                0.001
+            ),
+            1
+        )
+
+        let jitterPenalty = min(
+            max(
+                jitterPenaltyWeight * normalizedDispersion,
+                0
+            ),
+            1
+        )
 
         return rampScore * (1 - jitterPenalty)
     }
@@ -737,9 +815,18 @@ private actor HealthEstimator {
 
         let penalty = configuration.failureRatePenaltyWeight *
             failureChannel.mean *
-            min(decayedWeight, 1)
+            min(
+                decayedWeight,
+                1
+            )
 
-        return min(max(penalty, 0), 1)
+        return min(
+            max(
+                penalty,
+                0
+            ),
+            1
+        )
     }
 
     /// Returns the stability penalty in [0, 1] – the penalty
@@ -755,8 +842,20 @@ private actor HealthEstimator {
         )
 
         let penalty = configuration.stabilityPenaltyWeight *
-            min(decayedFlapCount / max(configuration.stabilityFlapCeiling, 0.001), 1)
+            min(
+                decayedFlapCount / max(
+                    configuration.stabilityFlapCeiling,
+                    0.001
+                ),
+                1
+            )
 
-        return min(max(penalty, 0), 1)
+        return min(
+            max(
+                penalty,
+                0
+            ),
+            1
+        )
     }
 }

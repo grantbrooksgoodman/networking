@@ -36,7 +36,9 @@ public extension CacheDomain {
 
         private static func clearGeminiCache() {
             Task { @MainActor in
-                HostedTranslationService.shared.geminiCataloguedTranslationInputs = []
+                HostedTranslationService
+                    .shared
+                    .geminiCataloguedTranslationInputs = []
             }
         }
 

@@ -23,7 +23,11 @@ struct DiagnosticMessage: SwiftDiagnostics.DiagnosticMessage {
         severity: DiagnosticSeverity = .error
     ) {
         self.message = message
-        diagnosticID = .init(domain: "NetworkingMacros", id: id)
+        diagnosticID = .init(
+            domain: "NetworkingMacros",
+            id: id
+        )
+
         self.severity = severity
     }
 }

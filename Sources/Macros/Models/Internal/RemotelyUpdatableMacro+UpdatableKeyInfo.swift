@@ -48,9 +48,7 @@ extension RemotelyUpdatableMacro {
             let hasUpdatableAttribute = variableDeclaration
                 .attributes
                 .contains { attribute in
-                    guard case let .attribute(
-                        attributeSyntax
-                    ) = attribute else { return false }
+                    guard case let .attribute(attributeSyntax) = attribute else { return false }
                     return attributeSyntax.attributeName.trimmedDescription == "Updatable"
                 }
 

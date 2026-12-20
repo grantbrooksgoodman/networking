@@ -11,6 +11,8 @@ import SwiftSyntax
 import SwiftSyntaxMacros
 
 extension RemotelyUpdatableMacro {
+    // MARK: - Methods
+
     static func generateCopyingMethod(
         typeName: String,
         targetParameter: InitializerParameter,
@@ -103,6 +105,8 @@ extension RemotelyUpdatableMacro {
         }
         """
     }
+
+    // MARK: - Auxiliary
 
     private static func strippingOptionalWrapper(
         from type: TypeSyntax

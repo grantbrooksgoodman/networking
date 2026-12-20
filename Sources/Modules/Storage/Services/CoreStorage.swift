@@ -29,19 +29,27 @@ final class CoreStorage: @unchecked Sendable {
 
     private let _globalCacheStrategy = LockIsolated<CacheStrategy?>(nil)
 
-    @LockIsolated private var storedDownloadItemResults = [String: DataSample]()
-    @LockIsolated private var storedItemExistsResults = [String: DataSample]()
+    @LockIsolated
+    private var storedDownloadItemResults = [String: DataSample]()
+    @LockIsolated
+    private var storedItemExistsResults = [String: DataSample]()
 
     // MARK: - Computed Properties
 
     private var globalCacheStrategy: CacheStrategy? {
         get { _globalCacheStrategy.wrappedValue }
-        set { _globalCacheStrategy.projectedValue.withValue { $0 = newValue } }
+        set {
+            _globalCacheStrategy
+                .projectedValue
+                .withValue { $0 = newValue }
+        }
     }
 
     // MARK: - Global Cache Strategy
 
-    func setGlobalCacheStrategy(_ globalCacheStrategy: CacheStrategy?) {
+    func setGlobalCacheStrategy(
+        _ globalCacheStrategy: CacheStrategy?
+    ) {
         self.globalCacheStrategy = globalCacheStrategy
     }
 
@@ -99,9 +107,7 @@ final class CoreStorage: @unchecked Sendable {
         }
 
         guard let result else {
-            throw .cancelled(
-                metadata: .init(sender: self)
-            )
+            throw .cancelled(metadata: .init(sender: self))
         }
 
         return result.wrappedValue
@@ -130,9 +136,7 @@ final class CoreStorage: @unchecked Sendable {
                             includeItemsInSubdirectories: includeItemsInSubdirectories
                         )
 
-                    case let .deleteItem(
-                        atPath: path
-                    ):
+                    case let .deleteItem(atPath: path):
                         try await self.deleteItem(
                             at: prependingEnvironment ? path.prependingCurrentEnvironment : path
                         )
@@ -236,7 +240,9 @@ final class CoreStorage: @unchecked Sendable {
         let path = prependingEnvironment ? path.prependingCurrentEnvironment : path
         let cacheStrategy = (globalCacheStrategy ?? cacheStrategy).resolved
 
-        return transferProgressStream(timeout: duration) { service, onProgress async throws(Exception) in
+        return transferProgressStream(
+            timeout: duration
+        ) { service, onProgress async throws(Exception) in
             _ = try await service.downloadItem(
                 at: path,
                 to: localPath,
@@ -252,7 +258,9 @@ final class CoreStorage: @unchecked Sendable {
         prependingEnvironment: Bool,
         timeout duration: Duration
     ) -> AsyncThrowingStream<StorageTransferProgress, any Error> {
-        transferProgressStream(timeout: duration) { service, onProgress async throws(Exception) in
+        transferProgressStream(
+            timeout: duration
+        ) { service, onProgress async throws(Exception) in
             _ = try await service.upload(
                 data,
                 metadata: metadata,
@@ -293,14 +301,12 @@ final class CoreStorage: @unchecked Sendable {
         let task = Task { [weak self] in
             guard let self else {
                 timeout.cancel()
-                continuation.finish(
+                return continuation.finish(
                     throwing: Exception(
                         "Service has been deallocated.",
                         metadata: .init(sender: Self.self)
                     )
                 )
-
-                return
             }
 
             do throws(Exception) {
@@ -406,7 +412,9 @@ final class CoreStorage: @unchecked Sendable {
         return nil
     }
 
-    private func deleteItem(at path: String) async throws(Exception) -> Any? {
+    private func deleteItem(
+        at path: String
+    ) async throws(Exception) -> Any? {
         try await _itemExists(
             as: .file,
             at: path,
@@ -492,9 +500,7 @@ final class CoreStorage: @unchecked Sendable {
                 throw exception
             }
         } catch {
-            guard let underlyingException = exceptions.compiledException else {
-                throw error
-            }
+            guard let underlyingException = exceptions.compiledException else { throw error }
 
             throw error.appending(
                 underlyingException: underlyingException
@@ -560,7 +566,11 @@ final class CoreStorage: @unchecked Sendable {
                       networkPath: path
                   ) else { throw error }
 
-            Logger.log(error, domain: .Networking.storage)
+            Logger.log(
+                error,
+                domain: .Networking.storage
+            )
+
             return nil
         }
 
@@ -596,6 +606,7 @@ final class CoreStorage: @unchecked Sendable {
                             userInfo: ["FilePath": filePath],
                             metadata: .init(sender: self)
                         ))
+
                         continue
                     }
 
@@ -646,9 +657,7 @@ final class CoreStorage: @unchecked Sendable {
                 throw exception
             }
         } catch {
-            guard let underlyingException = exceptions.compiledException else {
-                throw error
-            }
+            guard let underlyingException = exceptions.compiledException else { throw error }
 
             throw error.appending(
                 underlyingException: underlyingException
@@ -794,9 +803,7 @@ final class CoreStorage: @unchecked Sendable {
             ) {
                 emptyDirectories.insert(path)
             } else {
-                guard let underlyingException = exceptions.compiledException else {
-                    throw error
-                }
+                guard let underlyingException = exceptions.compiledException else { throw error }
 
                 throw error.appending(
                     underlyingException: underlyingException
@@ -927,7 +934,8 @@ final class CoreStorage: @unchecked Sendable {
         do {
             try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-                    @LockIsolated var didResume = false
+                    @LockIsolated
+                    var didResume = false
                     var canResume: Bool {
                         $didResume.withValue {
                             guard !$0 else { return false }
@@ -984,9 +992,22 @@ final class CoreStorage: @unchecked Sendable {
         }
 
         let staticErrorCode: String? = switch StorageErrorCode(rawValue: nsError.code) {
-        case .objectNotFound: AppException.Networking.Storage.storageItemDoesNotExist.errorCode
-        case .unknown: AppException.Networking.Storage.genericStorageError.errorCode
-        default: nil
+        case .objectNotFound:
+            AppException
+                .Networking
+                .Storage
+                .storageItemDoesNotExist
+                .errorCode
+
+        case .unknown:
+            AppException
+                .Networking
+                .Storage
+                .genericStorageError
+                .errorCode
+
+        default:
+            nil
         }
 
         var userInfo = nsError.userInfo
@@ -1073,7 +1094,7 @@ final class CoreStorage: @unchecked Sendable {
         guard !storedDataSample.isExpired,
               let storedLocalPath = storedDataSample.data as? URL,
               storedLocalPath == localPath,
-              fileManager.fileExists(atPath: localPath.path()) || fileManager.fileExists(atPath: localPath.path(percentEncoded: false)) else {
+              (fileManager.fileExists(atPath: localPath.path()) || fileManager.fileExists(atPath: localPath.path(percentEncoded: false))) else {
             $storedDownloadItemResults[networkPath] = nil
             return false
         }

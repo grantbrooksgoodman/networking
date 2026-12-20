@@ -41,7 +41,8 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
 
     nonisolated static let shared = HostedTranslationService()
 
-    @LockIsolated var geminiCataloguedTranslationInputs = Set<String>()
+    @LockIsolated
+    var geminiCataloguedTranslationInputs = Set<String>()
 
     private let archiver = HostedTranslationArchiver()
 
@@ -103,7 +104,9 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
             ) : nil
         )
 
-        return strings.keyPairs.reduce(into: [TranslationOutputMap]()) { partialResult, keyPair in
+        return strings.keyPairs.reduce(
+            into: [TranslationOutputMap]()
+        ) { partialResult, keyPair in
             if let translation = translations.first(where: {
                 $0.input.value == keyPair.input.value
             }) {
@@ -231,7 +234,10 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
         await withTaskGroup(
             of: (Int, Result<Translation, Exception>).self
         ) { taskGroup in
-            for (slot, translation) in zip(archiveMisses, translations) {
+            for (slot, translation) in zip(
+                archiveMisses,
+                translations
+            ) {
                 let slotIndex = slot.index
                 taskGroup.addTask {
                     do throws(Exception) {
@@ -241,6 +247,7 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
                             archiveTreatment: .addToBothArchives,
                             archiveStrategy: .immediate
                         )
+
                         return (slotIndex, .success(processedTranslation))
                     } catch {
                         return (slotIndex, .failure(error))
@@ -356,9 +363,7 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
             guard error.isEqual(toAny: [
                 .Networking.Database.noValueExists,
                 .Networking.Translation.translationDerivationFailed,
-            ]) else {
-                throw error
-            }
+            ]) else { throw error }
 
             return nil
         }
@@ -369,6 +374,7 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
                 translation: translation,
                 metadata: .init(sender: self)
             )
+
             translationFailsValidation = false
         } catch {
             translationFailsValidation = true
@@ -411,19 +417,22 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
                     translation,
                     using: enhancementConfig
                 ) {
-                    Logger.log(.init(
-                        "Successfully AI-enhanced translation.",
-                        isReportable: false,
-                        userInfo: [
-                            "OriginalOutput": translation.output,
-                            "EnhancedOutput": enhancedTranslation.output,
-                        ],
-                        metadata: .init(sender: self)
-                    ), domain: .Networking.hostedTranslation)
+                    Logger.log(
+                        .init(
+                            "Successfully AI-enhanced translation.",
+                            isReportable: false,
+                            userInfo: [
+                                "OriginalOutput": translation.output,
+                                "EnhancedOutput": enhancedTranslation.output,
+                            ],
+                            metadata: .init(sender: self)
+                        ),
+                        domain: .Networking.hostedTranslation
+                    )
 
                     if build.milestone != .generalRelease,
-                       Networking.config.enhancedTranslationStatusVerbosity == .successAndErrors ||
-                       Networking.config.enhancedTranslationStatusVerbosity == .successOnly {
+                       (Networking.config.enhancedTranslationStatusVerbosity == .successAndErrors ||
+                           Networking.config.enhancedTranslationStatusVerbosity == .successOnly) {
                         Toast.show(.init(
                             .banner(style: .success),
                             title: "Successfully AI-enhanced translation.",
@@ -440,8 +449,8 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
                 )
 
                 if build.milestone != .generalRelease,
-                   Networking.config.enhancedTranslationStatusVerbosity == .errorsOnly ||
-                   Networking.config.enhancedTranslationStatusVerbosity == .successAndErrors {
+                   (Networking.config.enhancedTranslationStatusVerbosity == .errorsOnly ||
+                       Networking.config.enhancedTranslationStatusVerbosity == .successAndErrors) {
                     Toast.show(.init(
                         .capsule(style: .warning),
                         message: error.userFacingDescriptor,
@@ -463,14 +472,16 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
         )
 
         if archiveStrategy == .immediate,
-           archiveTreatment == .addToBothArchives ||
-           archiveTreatment == .addToHostedArchive {
+           (archiveTreatment == .addToBothArchives ||
+               archiveTreatment == .addToHostedArchive) {
             try await archiver.addToHostedArchive(translation)
         }
 
         guard translation.input.value != translation.output,
-              archiveTreatment == .addToBothArchives ||
-              archiveTreatment == .addToLocalArchive else { return translation }
+              (archiveTreatment == .addToBothArchives ||
+                  archiveTreatment == .addToLocalArchive) else {
+            return translation
+        }
 
         localTranslationArchiver.addValue(translation)
         return translation
@@ -516,6 +527,7 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
                     translation: archivedTranslation,
                     metadata: .init(sender: self)
                 )
+
                 translationFailsValidation = false
             } catch {
                 translationFailsValidation = true
@@ -527,6 +539,7 @@ final class HostedTranslationService: HostedTranslationDelegate, @unchecked Send
                     inputValueEncodedHash: input.value.encodedHash,
                     languagePair: languagePair
                 )
+
                 return nil
             }
 
@@ -645,9 +658,7 @@ extension HostedTranslationService: AlertKit.TranslationDelegate {
                 return translations
 
             case let .failure(exception):
-                guard timeoutConfig.returnsInputsOnFailure else {
-                    throw exception
-                }
+                guard timeoutConfig.returnsInputsOnFailure else { throw exception }
 
                 Logger.log(
                     exception,

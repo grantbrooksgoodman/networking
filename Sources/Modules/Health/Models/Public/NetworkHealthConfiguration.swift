@@ -103,17 +103,26 @@ public struct NetworkHealthConfiguration: Codable, Equatable, Sendable {
     /// Default value is `0.75`.
     public var intermediateRadioScoreCap: Double
 
-    /// A Boolean value that determines whether the realtime
-    /// client's connection stability is monitored as health
-    /// evidence.
+    /// A Boolean value that determines whether the default
+    /// health service attaches the connection stability
+    /// observer.
     ///
-    /// When enabled, the service passively observes the
-    /// realtime client's connection state and penalizes the
-    /// score when the socket drops unexpectedly. The observer
-    /// attaches lazily – only after the first database
-    /// operation produces a latency sample – because an active
-    /// observer keeps the realtime connection alive. Apps that
-    /// use only storage or authentication never attach it.
+    /// The default health service observes the realtime client’s
+    /// connection state. Unexpected connection drops lower the
+    /// health score.
+    ///
+    /// When monitoring is enabled, the first call to
+    /// `recordLatencySample(seconds:)` or
+    /// `recordCensoredLatencySample(seconds:)` attaches the
+    /// observer. Listing directories, deleting files, or
+    /// fetching file metadata can trigger monitoring even if
+    /// your app uses only Cloud Storage.
+    ///
+    /// An attached observer keeps the realtime connection alive.
+    /// Set `isConnectionStabilityMonitoringEnabled` to `false`
+    /// before the first sample to prevent the observer from
+    /// attaching. Disabling monitoring leaves an existing
+    /// observer attached.
     ///
     /// Default value is `true`.
     public var isConnectionStabilityMonitoringEnabled: Bool
@@ -353,8 +362,6 @@ public struct NetworkHealthConfiguration: Codable, Equatable, Sendable {
         return .poor
     }
 }
-
-// MARK: - Constants
 
 extension NetworkHealthConfiguration {
     static let `default` = NetworkHealthConfiguration()

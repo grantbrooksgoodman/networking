@@ -16,8 +16,8 @@ extension NetworkEnvironment {
     var indicatorColor: Color {
         switch self {
         case .development: .green
-        case .production: .red
         case .staging: .orange
+        case .production: .red
         }
     }
 }

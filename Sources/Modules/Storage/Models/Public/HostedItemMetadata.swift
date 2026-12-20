@@ -37,10 +37,6 @@ public struct HostedItemMetadata: EncodedHashable, Sendable {
 
     // TODO: These don't need to be public.
 
-    /// The destination path for the file in hosted
-    /// storage.
-    public let filePath: String
-
     /// The `Cache-Control` header for the file.
     public let cacheControl: String?
 
@@ -60,6 +56,10 @@ public struct HostedItemMetadata: EncodedHashable, Sendable {
     /// A dictionary of custom metadata key-value pairs
     /// to associate with the file.
     public let customValues: [String: String]?
+
+    /// The destination path for the file in hosted
+    /// storage.
+    public let filePath: String
 
     // MARK: - Computed Properties
 
@@ -120,7 +120,9 @@ public struct HostedItemMetadata: EncodedHashable, Sendable {
 
     // MARK: - As StorageMetadata
 
-    func asStorageMetadata(prependingEnvironment: Bool = true) -> StorageMetadata {
+    func asStorageMetadata(
+        prependingEnvironment: Bool = true
+    ) -> StorageMetadata {
         let filePath = prependingEnvironment ? filePath.prependingCurrentEnvironment : filePath
         let storageMetadata: StorageMetadata = .init(dictionary: ["name": filePath])
         storageMetadata.cacheControl = cacheControl

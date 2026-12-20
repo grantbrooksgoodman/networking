@@ -17,13 +17,6 @@ import Translator
 
 // swiftlint:disable:next type_body_length
 final class HostedTranslationArchiver: @unchecked Sendable {
-    // MARK: - Dependencies
-
-    @Dependency(\.build) private var build: Build
-    @Dependency(\.networking.database) private var database: DatabaseDelegate
-    @Dependency(\.translationArchiverDelegate) private var localTranslationArchiver: TranslationArchiverDelegate
-    @Dependency(\.notificationCenter) private var notificationCenter: NotificationCenter
-
     // MARK: - Types
 
     private struct State {
@@ -32,11 +25,19 @@ final class HostedTranslationArchiver: @unchecked Sendable {
         var translationDataSample: TranslationDataSample = .empty
     }
 
+    // MARK: - Dependencies
+
+    @Dependency(\.build) private var build: Build
+    @Dependency(\.networking.database) private var database: DatabaseDelegate
+    @Dependency(\.translationArchiverDelegate) private var localTranslationArchiver: TranslationArchiverDelegate
+    @Dependency(\.notificationCenter) private var notificationCenter: NotificationCenter
+
     // MARK: - Properties
 
     private let minimumRefreshDelay: TimeInterval = 10
 
-    @LockIsolated private var state = State()
+    @LockIsolated
+    private var state = State()
 
     // MARK: - Computed Properties
 
@@ -70,9 +71,7 @@ final class HostedTranslationArchiver: @unchecked Sendable {
 
     // MARK: - Add to Hosted Archive
 
-    nonisolated(nonsending) func addToHostedArchive(
-        _ translation: Translation
-    ) async throws(Exception) {
+    nonisolated(nonsending) func addToHostedArchive(_ translation: Translation) async throws(Exception) {
         try TranslationValidator.validate(
             translation: translation,
             metadata: .init(sender: self)
@@ -160,6 +159,7 @@ final class HostedTranslationArchiver: @unchecked Sendable {
             guard error.isEqual(
                 to: .Networking.Database.noValueExists
             ) else { throw error }
+
             return try await deriveTranslation(
                 input: input,
                 inputValueEncodedHash: inputValueEncodedHash,
@@ -200,7 +200,10 @@ final class HostedTranslationArchiver: @unchecked Sendable {
         } catch {
             guard error.isEqual(
                 to: .Networking.Database.noValueExists
-            ) else { throw error.appending(userInfo: userInfo) }
+            ) else {
+                throw error.appending(userInfo: userInfo)
+            }
+
             return try await deriveTranslation(
                 input: nil,
                 inputValueEncodedHash: inputValueEncodedHash,
@@ -270,7 +273,9 @@ final class HostedTranslationArchiver: @unchecked Sendable {
                       let sourceLanguageTranslationData = archivedTranslationData as? [String: String],
                       let sourceLanguageTranslation = sourceLanguageTranslationData.first(where: { $0.key == originalInputHash }),
                       let sourceLanguageTranslationComponents = sourceLanguageTranslation.value.decodedTranslationComponents,
-                      let targetLanguageTranslationData = $state.translationDataSample.data["\(archivedLanguagePair.to)-\(originalLanguagePair.to)"],
+                      let targetLanguageTranslationData = $state
+                      .translationDataSample
+                      .data["\(archivedLanguagePair.to)-\(originalLanguagePair.to)"],
                       let targetLanguageTranslation = targetLanguageTranslationData[sourceLanguageTranslationComponents.output.encodedHash] as? String,
                       let targetLanguageTranslationComponents = targetLanguageTranslation.decodedTranslationComponents else { continue }
 
@@ -324,9 +329,9 @@ final class HostedTranslationArchiver: @unchecked Sendable {
         let shouldProceed = $state.withValue { state in
             let sample = state.translationDataSample
             guard !state.isPopulating,
-                  sample == .empty ||
-                  sample.isExpired ||
-                  abs(sample.date.timeIntervalSinceNow) >= refreshInterval else { return false }
+                  (sample == .empty ||
+                      sample.isExpired ||
+                      abs(sample.date.timeIntervalSinceNow) >= refreshInterval) else { return false }
             state.isPopulating = true
             return true
         }
@@ -348,6 +353,7 @@ final class HostedTranslationArchiver: @unchecked Sendable {
                 data: translationData,
                 expiresAfter: TranslationConstants.translationDataSampleExpiryThreshold
             )
+
             $0.isPopulating = false
         }
 

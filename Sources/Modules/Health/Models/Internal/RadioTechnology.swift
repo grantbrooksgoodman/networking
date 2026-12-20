@@ -35,7 +35,7 @@ enum RadioTechnology: String {
     /// The technology is unavailable or unrecognized.
     case unknown
 
-    // MARK: - Computed Properties
+    // MARK: - Properties
 
     /// The best radio access technology currently reported
     /// across all of the device's cellular services.
@@ -46,7 +46,8 @@ enum RadioTechnology: String {
             return .unknown
         }
 
-        return radioAccessTechnologies.values
+        return radioAccessTechnologies
+            .values
             .map(RadioTechnology.init(radioAccessTechnology:))
             .max { $0.rank < $1.rank } ?? .unknown
         #else
@@ -59,10 +60,10 @@ enum RadioTechnology: String {
     /// technologies always outrank ``unknown``.
     private var rank: Int {
         switch self {
-        case .unknown: 0
-        case .legacy: 1
         case .intermediate: 2
+        case .legacy: 1
         case .modern: 3
+        case .unknown: 0
         }
     }
 

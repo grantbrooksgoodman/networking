@@ -40,7 +40,9 @@ struct Database: DatabaseDelegate {
 
     // MARK: - Global Cache Strategy
 
-    func setGlobalCacheStrategy(_ globalCacheStrategy: CacheStrategy?) {
+    func setGlobalCacheStrategy(
+        _ globalCacheStrategy: CacheStrategy?
+    ) {
         coreDatabase.setGlobalCacheStrategy(globalCacheStrategy)
     }
 
@@ -148,9 +150,7 @@ struct Database: DatabaseDelegate {
             prependingEnvironment: prependingEnvironment,
             timeout: duration
         ) else {
-            throw Exception(
-                metadata: .init(sender: self)
-            )
+            throw Exception(metadata: .init(sender: self))
         }
 
         guard let values = values as? T else {
@@ -179,9 +179,7 @@ struct Database: DatabaseDelegate {
             prependingEnvironment: prependingEnvironment,
             timeout: duration
         ) else {
-            throw Exception(
-                metadata: .init(sender: self)
-            )
+            throw Exception(metadata: .init(sender: self))
         }
 
         guard let values = values as? T else {
@@ -228,8 +226,6 @@ struct Database: DatabaseDelegate {
         )
     }
 }
-
-/* MARK: CoreDatabase Dependency */
 
 private enum CoreDatabaseDependency: DependencyKey {
     static func resolve(_: DependencyValues) -> CoreDatabase {

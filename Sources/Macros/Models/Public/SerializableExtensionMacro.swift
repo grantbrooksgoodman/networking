@@ -11,8 +11,6 @@ import SwiftSyntax
 import SwiftSyntaxMacros
 
 public struct SerializableMacro: ExtensionMacro {
-    // MARK: - Extension Macro
-
     public static func expansion(
         of node: AttributeSyntax,
         attachedTo declaration: some DeclGroupSyntax,
@@ -29,6 +27,7 @@ public struct SerializableMacro: ExtensionMacro {
                     "@Serializable requires at least one @Serialized property."
                 )
             ))
+
             return []
         }
 
@@ -40,6 +39,7 @@ public struct SerializableMacro: ExtensionMacro {
                     "@Serializable requires at least one initializer."
                 )
             ))
+
             return []
         }
 
@@ -68,6 +68,7 @@ public struct SerializableMacro: ExtensionMacro {
                         "@Serialized property '\(property.propertyName)' has no corresponding initializer parameter."
                     )
                 ))
+
                 return []
             }
         }

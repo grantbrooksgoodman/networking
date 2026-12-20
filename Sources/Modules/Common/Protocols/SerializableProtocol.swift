@@ -68,9 +68,7 @@ public protocol Serializable {
     ///
     /// - Returns: `true` if the data can be decoded;
     ///   otherwise, `false`.
-    static func canDecode(
-        from data: Representation
-    ) -> Bool
+    static func canDecode(from data: Representation) -> Bool
 
     /// Creates a new instance by decoding from the
     /// specified serialized data.
@@ -82,7 +80,5 @@ public protocol Serializable {
     /// - Parameter data: The serialized data to decode.
     ///
     /// - Throws: An `Exception` if decoding fails.
-    init(
-        from data: Representation
-    ) async throws(Exception)
+    init(from data: Representation) async throws(Exception)
 }

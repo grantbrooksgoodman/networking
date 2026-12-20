@@ -30,16 +30,17 @@ private struct NetworkActivityViewModifier: ViewModifier {
                             reducer: NetworkActivityIndicatorReducer()
                         )
                     )
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity)
-                // The safe area may not inset the indicator
-                // from the top edge of the screen.
-                .padding(.top, max(
-                    0,
-                    Floats.minimumTopEdgeDistance - proxy.frame(in: .global).minY
-                ))
+                )
+
+                Spacer()
             }
+            .frame(maxWidth: .infinity)
+            // The safe area may not inset the indicator
+            // from the top edge of the screen.
+            .padding(.top, max(
+                0,
+                Floats.minimumTopEdgeDistance - proxy.frame(in: .global).minY
+            ))
         }
     }
 }

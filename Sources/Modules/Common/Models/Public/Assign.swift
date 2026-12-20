@@ -53,8 +53,6 @@ public struct Assign<Root> {
     }
 }
 
-// MARK: - AssignBuilder
-
 /// A result builder that collects ``Assign`` values
 /// into an array.
 ///

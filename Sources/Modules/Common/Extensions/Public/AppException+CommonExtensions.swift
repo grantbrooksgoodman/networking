@@ -37,11 +37,11 @@ public extension AppException {
             /// Decoding the serialized data failed.
             public static let decodingFailed: AppException = .init("20FC")
 
-            /// The type value was not serialized.
-            public static let notSerialized: AppException = .init("7CC2")
-
             /// The serialization key is not updatable.
             public static let notRemotelyUpdatable: AppException = .init("6446")
+
+            /// The type value was not serialized.
+            public static let notSerialized: AppException = .init("7CC2")
 
             /// A type mismatch occurred for a
             /// serialization key.

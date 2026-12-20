@@ -73,7 +73,9 @@ public protocol DatabaseDelegate {
     ///
     /// - Returns: `true` if the connection was established within
     ///   the timeout; otherwise, `false`.
-    func awaitRealtimeConnection(timeout: Duration) async -> Bool
+    func awaitRealtimeConnection(
+        timeout: Duration
+    ) async -> Bool
 
     /// Generates a unique key at the specified path.
     ///
@@ -282,7 +284,9 @@ public protocol DatabaseDelegate {
     /// - Parameter globalCacheStrategy: The cache
     ///   strategy to apply globally, or `nil` to clear
     ///   the override.
-    func setGlobalCacheStrategy(_ globalCacheStrategy: CacheStrategy?)
+    func setGlobalCacheStrategy(
+        _ globalCacheStrategy: CacheStrategy?
+    )
 
     /// Writes a value to the database at the specified
     /// key.
@@ -363,9 +367,7 @@ public extension DatabaseDelegate {
     ///
     /// - Throws: An ``Exception`` if the write fails or if
     ///   `updates` contains overlapping paths.
-    func commit(
-        _ updates: [String: Any]
-    ) async throws(Exception) {
+    func commit(_ updates: [String: Any]) async throws(Exception) {
         guard !updates.isEmpty else { return }
 
         let sortedKeys = updates.keys.sorted()

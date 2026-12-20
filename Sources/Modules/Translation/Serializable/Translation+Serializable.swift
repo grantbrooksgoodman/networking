@@ -59,9 +59,7 @@ extension Translation: Serializable {
     ///   decode.
     ///
     /// - Throws: An `Exception` if decoding fails.
-    public init(
-        from data: TranslationReference
-    ) async throws(Exception) {
+    public init(from data: TranslationReference) async throws(Exception) {
         @Dependency(\.translationArchiverDelegate) var localTranslationArchiver: TranslationArchiverDelegate
 
         func addToArchive(_ translation: Translation) {

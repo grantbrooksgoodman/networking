@@ -18,7 +18,13 @@ extension String {
 
     var base64Decoded: String {
         guard let data = Data(base64Encoded: self),
-              let string = String(data: data, encoding: .utf8) else { return self }
+              let string = String(
+                  data: data,
+                  encoding: .utf8
+              ) else {
+            return self
+        }
+
         return string
     }
 

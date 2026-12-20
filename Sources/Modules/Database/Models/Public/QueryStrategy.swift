@@ -16,7 +16,7 @@ import Foundation
 /// to limit the number of results returned:
 ///
 /// ```swift
-/// let result = await database.queryValues(
+/// let messages: [String: Any] = try await database.queryValues(
 ///     at: "messages",
 ///     strategy: .last(25)
 /// )

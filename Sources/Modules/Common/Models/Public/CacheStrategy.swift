@@ -55,7 +55,10 @@ public enum CacheStrategy: Sendable {
     }
 
     var resolved: CacheStrategy {
-        guard self == .adaptive else { return self }
+        guard self == .adaptive else {
+            return self
+        }
+
         return NetworkHealthResolver.resolve(
             health: Networking.config.healthDelegate.health,
             configuration: Networking.config.networkHealthConfiguration
