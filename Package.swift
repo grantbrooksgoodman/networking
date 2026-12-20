@@ -21,7 +21,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/grantbrooksgoodman/app-subsystem",
-            branch: "duo"
+            branch: "main"
         ),
         .package(
             url: "https://github.com/firebase/firebase-ios-sdk.git",
