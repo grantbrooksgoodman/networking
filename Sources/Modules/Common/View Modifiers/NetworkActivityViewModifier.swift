@@ -13,18 +13,33 @@ import SwiftUI
 import AppSubsystem
 
 private struct NetworkActivityViewModifier: ViewModifier {
+    // MARK: - Constants Accessors
+
+    private typealias Floats = AppConstants.CGFloats.NetworkActivityViewModifier
+
+    // MARK: - Body
+
     func body(content: Content) -> some View {
         ZStack {
             content
-            VStack {
-                NetworkActivityIndicator(
-                    .init(
-                        initialState: .init(),
-                        reducer: NetworkActivityIndicatorReducer()
+            GeometryReader { proxy in
+                VStack {
+                    NetworkActivityIndicator(
+                        .init(
+                            initialState: .init(),
+                            reducer: NetworkActivityIndicatorReducer()
+                        )
                     )
-                )
-
-                Spacer()
+                    
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity)
+                // The safe area may not inset the indicator
+                // from the top edge of the screen.
+                .padding(.top, max(
+                    0,
+                    Floats.minimumTopEdgeDistance - proxy.frame(in: .global).minY
+                ))
             }
         }
     }
@@ -35,7 +50,9 @@ public extension View {
     ///
     /// Apply this modifier to your root view to display
     /// an activity indicator whenever a networking
-    /// operation is in progress:
+    /// operation is in progress. The indicator appears at
+    /// the top of the view, keeping a minimum distance from
+    /// the top edge of the screen:
     ///
     /// ```swift
     /// ContentView()
